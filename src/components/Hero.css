@@ -1,0 +1,96 @@
+.hero {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding-block: var(--space-5) var(--space-6);
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hero-title {
+  max-width: 24ch;
+  font-size: clamp(var(--text-2xl), 1.2rem + 2.4vw, var(--text-3xl));
+  font-weight: var(--weight-bold);
+  text-wrap: balance;
+}
+
+.hero-lead {
+  max-width: 56ch;
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  color: var(--color-on-primary-muted);
+}
+
+/* The search row and the power selector share one width so their edges line up */
+.hero-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 880px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.search-field svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.search-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3) 0 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+.search-field input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.hero-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 880px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-on-primary);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: var(--text-sm);
+}
+.hero-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.hero-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 72ch;
+  font-size: var(--text-sm);
+  color: var(--color-on-primary-muted);
+  text-wrap: pretty;
+}
+.hero-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 560px) {
+  .hero-search .btn {
+    flex: 1 1 calc(50% - var(--space-2));
+  }
+}

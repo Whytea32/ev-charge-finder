@@ -1,0 +1,94 @@
+/* Designed for the forest-green hero; the numerals are the point of the control. */
+.power-filter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 880px;
+  border: 0;
+}
+
+.power-option {
+  position: relative;
+  display: block;
+}
+
+/* The real radio sits invisibly over the segment, so the whole tile is clickable */
+.power-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.power-segment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 76px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-on-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-on-primary);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.power-option:hover .power-segment {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.power-input:checked + .power-segment {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-primary);
+}
+
+.power-input:active + .power-segment {
+  transform: translateY(1px);
+}
+
+.power-input:focus-visible + .power-segment {
+  outline: var(--focus-outline-on-primary);
+  outline-offset: var(--focus-offset);
+}
+
+.power-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.power-unit {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.power-count {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+@media (max-width: 480px) {
+  .power-segment {
+    min-height: 68px;
+    padding: var(--space-2);
+  }
+  .power-value {
+    font-size: var(--text-xl);
+  }
+}

@@ -1,0 +1,96 @@
+/*
+  Design tokens for EV Charge Finder.
+  Every colour, size, radius and shadow used in the UI comes from here, so the
+  look can be changed in one place. Contrast pairs were checked against WCAG AA.
+*/
+:root {
+  /* ---- Brand colour ---- */
+  --color-primary: #0f3d2e;          /* deep forest: header, hero, primary buttons */
+  --color-primary-hover: #0a2e22;
+  --color-secondary: #2f7d5b;        /* fern: links, focus ring on light backgrounds */
+  --color-accent: #c8f169;           /* lime: use ONLY on forest backgrounds */
+  --color-accent-hover: #b7e350;
+  --color-mint: #e3f2e8;             /* soft green tint: hover, selected rows, matches */
+
+  /* ---- Surfaces ---- */
+  --color-bg: #f8f8f4;               /* warm white page background */
+  --color-surface: #ffffff;
+
+  /* ---- Text ---- */
+  --color-text: #18211d;
+  --color-text-muted: #5a665f;
+  --color-on-primary: #ffffff;
+  --color-on-primary-muted: #b9cfc4;
+
+  /* ---- Borders ---- */
+  --color-border: #e2e5dd;           /* dividers and card edges */
+  --color-border-control: #7d8982;   /* form controls (3:1 against the page) */
+  --color-border-on-primary: #7fa593;
+
+  /* ---- Status (text colour + its tinted background) ---- */
+  --status-available: #1e7a4c;
+  --status-available-bg: #ddf1e6;
+  --status-busy: #8f5200;
+  --status-busy-bg: #fbebd0;
+  --status-offline: #b3261e;
+  --status-offline-bg: #fbe1df;
+  --status-unknown: #5a665f;
+  --status-unknown-bg: #ecefe8;
+
+  /* ---- Typography ---- */
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-md: 1rem;        /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.375rem;    /* 22px */
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-3xl: 2.5rem;     /* 40px */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---- Radii ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* ---- Shadows (tinted with the brand green, not neutral grey) ---- */
+  --shadow-sm: 0 1px 2px rgba(15, 61, 46, 0.08), 0 1px 1px rgba(15, 61, 46, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 61, 46, 0.14);
+
+  /* ---- Focus and motion ---- */
+  --focus-outline: 2px solid var(--color-secondary);
+  --focus-outline-on-primary: 2px solid var(--color-accent);
+  --focus-offset: 2px;
+  --transition-fast: 150ms ease-out;
+
+  /* ---- Layout ---- */
+  --container-max: 1200px;
+  --gutter: 16px;
+  --header-height: 56px;
+  --z-header: 1100;       /* above Leaflet's panes and controls (max 1000) */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+  }
+}

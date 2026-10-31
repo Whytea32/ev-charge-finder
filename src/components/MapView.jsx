@@ -17,7 +17,10 @@ function FitToStations({ stations }) {
   useEffect(() => {
     if (stations.length === 0) return
     const bounds = stations.map((s) => [s.lat, s.lng])
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 })
+    // No animation: a zoom animation still running when the map is removed
+    // (e.g. the user changes a filter and quickly opens a station) makes Leaflet
+    // throw "Cannot read properties of undefined (reading '_leaflet_pos')".
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14, animate: false })
   }, [stations, map])
 
   return null
@@ -53,7 +56,7 @@ function MapView({ stations, userLocation }) {
             key={s.id}
             center={[s.lat, s.lng]}
             radius={11}
-            pathOptions={{ color: '#14213d', fillColor: '#1b9e5a', fillOpacity: 0.9, weight: 2 }}
+            pathOptions={{ color: '#0f3d2e', fillColor: '#2f7d5b', fillOpacity: 0.9, weight: 2 }}
           >
             <Popup>
               <strong>{s.name}</strong>

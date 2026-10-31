@@ -18,7 +18,7 @@ function StationDetail() {
 
   if (!station) {
     return (
-      <section>
+      <section className="container page">
         <p>Station not found.</p>
         <Link to="/" className="back-link">← Back to stations</Link>
       </section>
@@ -41,6 +41,7 @@ function StationDetail() {
   const availability = getAvailabilitySummary(chargers)
 
   return (
+    <div className="container page">
     <section className="detail">
       <Link to="/" className="back-link">← Back to stations</Link>
 
@@ -75,6 +76,7 @@ function StationDetail() {
         Get Directions
       </a>
     </section>
+    </div>
   )
 }
 

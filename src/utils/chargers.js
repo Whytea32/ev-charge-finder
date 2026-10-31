@@ -11,6 +11,9 @@
 export const DEMO_NOTE =
   'Demo data: all stations and chargers shown here are fictional, and charger status is sample data, not live.'
 
+// The power ratings offered as quick filters (the app's signature feature)
+export const POWER_FILTER_OPTIONS = [60, 90, 120]
+
 export const STATUS_LABELS = {
   available: 'Available',
   occupied: 'In use',

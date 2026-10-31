@@ -1,0 +1,45 @@
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.results-title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.results-count {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Phones: sort and "Clear filters" share one row */
+@media (max-width: 560px) {
+  .results-actions {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .results-actions .field-select {
+    flex: 1;
+    min-width: 0;
+  }
+  .results-actions select {
+    flex: 1;
+    min-width: 0;
+  }
+  .results-actions .btn {
+    flex-shrink: 0;
+  }
+}
