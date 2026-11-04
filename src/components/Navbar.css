@@ -13,6 +13,19 @@
   gap: var(--space-4);
   height: var(--header-height);
 }
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (max-width: 850px) {
+  .navbar-links .nav-label { display: none; }
+}
+@media (max-width: 479px) {
+  .brand-name { display: none; }
+  .navbar-inner { gap: var(--space-2); }
+  .navbar-links .btn { min-width: 44px; padding-inline: var(--space-2); }
+}
 
 .brand {
   display: inline-flex;

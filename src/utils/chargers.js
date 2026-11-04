@@ -4,12 +4,12 @@
 // Charger:  { id, ratedPowerKw, connectorType, pricePerKwh?, demoStatus? }
 //
 // After filtering, a station also carries `matchingChargers`: the chargers that
-// satisfy the selected power filter (all of them when the filter is "All").
+// satisfy power, connector and availability together.
 // Every component reads charger info through these helpers so that missing
 // optional fields (price, status, rating, connector) are handled in one place.
 
 export const DEMO_NOTE =
-  'Demo data: all stations and chargers shown here are fictional, and charger status is sample data, not live.'
+  'Demo data: fictional stations, sample prices and ratings, and approximate area locations. Charger status is not live.'
 
 // The power ratings offered as quick filters (the app's signature feature)
 export const POWER_FILTER_OPTIONS = [60, 90, 120]
@@ -32,7 +32,53 @@ export function getStatusKey(charger) {
 }
 
 export function getStatusLabel(charger) {
-  return STATUS_LABELS[getStatusKey(charger)] ?? 'Status unknown'
+  const label = STATUS_LABELS[getStatusKey(charger)]
+  return label ? `${label} (demo)` : 'Status unknown'
+}
+
+// All selected criteria must hold for the SAME charger unit.
+export function matchesChargerFilters(
+  charger,
+  powerFilter = 'all',
+  { connector = 'all', availableOnly = false, maxPrice = null } = {},
+) {
+  return (
+    (powerFilter === 'all' || charger.ratedPowerKw === powerFilter) &&
+    (connector === 'all' || charger.connectorType === connector) &&
+    (!availableOnly || getStatusKey(charger) === 'available') &&
+    (maxPrice === null || (isNum(maxPrice) && maxPrice >= 0 &&
+      isNum(charger.pricePerKwh) && charger.pricePerKwh >= 0 && charger.pricePerKwh <= maxPrice))
+  )
+}
+
+export function getChargerFilterLabels(
+  powerFilter = 'all',
+  { connector = 'all', availableOnly = false, maxPrice = null } = {},
+) {
+  return [
+    powerFilter !== 'all' ? `${powerFilter} kW` : null,
+    connector !== 'all' ? connector : null,
+    availableOnly ? 'available chargers (demo)' : null,
+    maxPrice !== null ? `${formatPrice(maxPrice)} max` : null,
+  ].filter(Boolean)
+}
+
+export function readChargerFilters(searchParams) {
+  const rawPower = searchParams.get('power')
+  const rawPrice = searchParams.get('maxPrice')
+  const maxPrice = rawPrice !== null && rawPrice.trim() !== '' &&
+    isNum(Number(rawPrice)) && Number(rawPrice) >= 0 ? Number(rawPrice) : null
+  return {
+    powerFilter:
+      rawPower !== null && rawPower.trim() !== '' && Number.isFinite(Number(rawPower))
+        ? Number(rawPower)
+        : 'all',
+    chargerFilters: {
+      connector: searchParams.get('connector')?.trim() || 'all',
+      availableOnly: searchParams.get('available') === 'true',
+      ...(maxPrice === null ? {} : { maxPrice }),
+    },
+  }
 }
 
 // The chargers that count for this station right now (matching the filter if one is applied)
@@ -92,7 +138,22 @@ export function getAvailabilitySummary(chargers = [], noun = 'chargers') {
   if (known.length === 0) return { text: 'Availability unknown', tone: 'unknown' }
   const available = chargers.filter((c) => getStatusKey(c) === 'available').length
   return {
-    text: `${available} of ${chargers.length} ${noun} available`,
+    text: `Demo: ${available} of ${chargers.length} ${noun} available`,
     tone: available > 0 ? 'ok' : 'busy',
   }
+}
+
+// Carry all charger filters so details highlight the same units as discovery.
+export function getDetailPath(
+  stationId,
+  powerFilter = 'all',
+  { connector = 'all', availableOnly = false, maxPrice = null } = {},
+) {
+  const params = new URLSearchParams()
+  if (powerFilter !== 'all') params.set('power', String(powerFilter))
+  if (connector !== 'all') params.set('connector', connector)
+  if (availableOnly) params.set('available', 'true')
+  if (isNum(maxPrice) && maxPrice >= 0) params.set('maxPrice', String(maxPrice))
+  const query = params.toString()
+  return `/station/${stationId}${query ? `?${query}` : ''}`
 }

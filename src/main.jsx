@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import App from './App.jsx'
+// Global styles first: component stylesheets are imported by App below, and must
+// come after these in the final CSS so a component rule can override a base rule
 import './styles/tokens.css'
 import './styles/base.css'
-import './styles/legacy.css'
+import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

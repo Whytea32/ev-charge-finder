@@ -1,7 +1,7 @@
 .results-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3) var(--space-4);
   margin-bottom: var(--space-3);
@@ -16,6 +16,46 @@
   margin-top: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+.results-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Active filters: small rectangular chips, each removable */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-mint);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  transition: background-color var(--transition-fast);
+}
+.chip:hover {
+  background: var(--color-surface);
+}
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
+  }
 }
 
 .results-actions {

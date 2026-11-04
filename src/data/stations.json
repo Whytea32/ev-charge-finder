@@ -1,69 +1,1061 @@
 [
   {
-    "id": 1, "name": "GreenVolt Hub", "address": "Baner Road, Pune",
-    "lat": 18.5590, "lng": 73.7868, "rating": 4.3, "isDemoData": true,
+    "id": 1,
+    "name": "GreenVolt Hub",
+    "address": "Baner Road, Pune",
+    "lat": 18.559,
+    "lng": 73.7868,
+    "rating": 4.3,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st1-c1", "ratedPowerKw": 60,  "connectorType": "CCS2", "pricePerKwh": 18, "demoStatus": "available" },
-      { "id": "st1-c2", "ratedPowerKw": 90,  "connectorType": "CCS2", "pricePerKwh": 21, "demoStatus": "occupied" },
-      { "id": "st1-c3", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 24, "demoStatus": "available" }
+      {
+        "id": "st1-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 18,
+        "demoStatus": "available"
+      },
+      {
+        "id": "st1-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "occupied"
+      },
+      {
+        "id": "st1-c3",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 24,
+        "demoStatus": "available"
+      }
+    ],
+    "area": "Baner"
+  },
+  {
+    "id": 2,
+    "name": "ChargeNest Station",
+    "address": "Hinjewadi Phase 1, Pune",
+    "lat": 18.5913,
+    "lng": 73.7389,
+    "rating": 4.6,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st2-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 24,
+        "demoStatus": "occupied"
+      },
+      {
+        "id": "st2-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 24,
+        "demoStatus": "available"
+      },
+      {
+        "id": "st2-c3",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 17,
+        "demoStatus": "offline"
+      }
+    ],
+    "area": "Hinjewadi"
+  },
+  {
+    "id": 3,
+    "name": "VoltPoint Express",
+    "address": "Kothrud, Pune",
+    "lat": 18.5074,
+    "lng": 73.8077,
+    "rating": 4.1,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st3-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "available"
+      },
+      {
+        "id": "st3-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "available"
+      }
+    ],
+    "area": "Kothrud"
+  },
+  {
+    "id": 4,
+    "name": "EcoCharge Plaza",
+    "address": "Viman Nagar, Pune",
+    "lat": 18.5679,
+    "lng": 73.9143,
+    "rating": 3.9,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st4-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 17,
+        "demoStatus": "occupied"
+      },
+      {
+        "id": "st4-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2"
+      }
+    ],
+    "area": "Viman Nagar"
+  },
+  {
+    "id": 5,
+    "name": "PowerLane Fast Charge",
+    "address": "Wakad, Pune",
+    "lat": 18.5987,
+    "lng": 73.76,
+    "rating": 4.8,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st5-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "available"
+      },
+      {
+        "id": "st5-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "occupied"
+      },
+      {
+        "id": "st5-c3",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 22,
+        "demoStatus": "available"
+      }
+    ],
+    "area": "Wakad"
+  },
+  {
+    "id": 6,
+    "name": "AmpStop Station",
+    "address": "Hadapsar, Pune",
+    "lat": 18.5089,
+    "lng": 73.926,
+    "rating": 4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st6-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "available"
+      },
+      {
+        "id": "st6-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 19,
+        "demoStatus": "occupied"
+      }
+    ],
+    "area": "Hadapsar"
+  },
+  {
+    "id": 7,
+    "name": "SparkWay Charging",
+    "address": "Aundh, Pune",
+    "lat": 18.558,
+    "lng": 73.8075,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st7-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 16,
+        "demoStatus": "available"
+      },
+      {
+        "id": "st7-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 16,
+        "demoStatus": "offline"
+      }
+    ],
+    "area": "Aundh"
+  },
+  {
+    "id": 8,
+    "name": "TurboCharge Point",
+    "address": "Magarpatta, Pune",
+    "lat": 18.5158,
+    "lng": 73.9272,
+    "rating": 4.5,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st8-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 25,
+        "demoStatus": "occupied"
+      },
+      {
+        "id": "st8-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 25,
+        "demoStatus": "offline"
+      }
+    ],
+    "area": "Magarpatta"
+  },
+  {
+    "id": 9,
+    "name": "Riverleaf Charging Hub (Demo)",
+    "area": "Shivajinagar",
+    "address": "Shivajinagar, Pune region (demo location)",
+    "lat": 18.5314,
+    "lng": 73.8446,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st9-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 16,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st9-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st9-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 2, "name": "ChargeNest Station", "address": "Hinjewadi Phase 1, Pune",
-    "lat": 18.5913, "lng": 73.7389, "rating": 4.6, "isDemoData": true,
+    "id": 10,
+    "name": "Eastgrove Charging Hub (Demo)",
+    "area": "Kharadi",
+    "address": "Kharadi, Pune region (demo location)",
+    "lat": 18.5515,
+    "lng": 73.9431,
+    "rating": 4,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st2-c1", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 24, "demoStatus": "occupied" },
-      { "id": "st2-c2", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 24, "demoStatus": "available" },
-      { "id": "st2-c3", "ratedPowerKw": 60,  "connectorType": "CCS2", "pricePerKwh": 17, "demoStatus": "offline" }
+      {
+        "id": "st10-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 25,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st10-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 3, "name": "VoltPoint Express", "address": "Kothrud, Pune",
-    "lat": 18.5074, "lng": 73.8077, "rating": 4.1, "isDemoData": true,
+    "id": 11,
+    "name": "Parklight Charging Hub (Demo)",
+    "area": "Koregaon Park",
+    "address": "Koregaon Park, Pune region (demo location)",
+    "lat": 18.5362,
+    "lng": 73.894,
+    "rating": 4.2,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st3-c1", "ratedPowerKw": 90, "connectorType": "CCS2", "pricePerKwh": 21, "demoStatus": "available" },
-      { "id": "st3-c2", "ratedPowerKw": 90, "connectorType": "CCS2", "pricePerKwh": 21, "demoStatus": "available" }
+      {
+        "id": "st11-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 19,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st11-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 17,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st11-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 11,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 4, "name": "EcoCharge Plaza", "address": "Viman Nagar, Pune",
-    "lat": 18.5679, "lng": 73.9143, "rating": 3.9, "isDemoData": true,
+    "id": 12,
+    "name": "Canopy Charging Hub (Demo)",
+    "area": "Kalyani Nagar",
+    "address": "Kalyani Nagar, Pune region (demo location)",
+    "lat": 18.5481,
+    "lng": 73.9033,
+    "rating": 4.4,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st4-c1", "ratedPowerKw": 60, "connectorType": "CHAdeMO", "pricePerKwh": 17, "demoStatus": "occupied" },
-      { "id": "st4-c2", "ratedPowerKw": 60, "connectorType": "CCS2" }
+      {
+        "id": "st12-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 15,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st12-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 10,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 5, "name": "PowerLane Fast Charge", "address": "Wakad, Pune",
-    "lat": 18.5987, "lng": 73.7600, "rating": 4.8, "isDemoData": true,
+    "id": 13,
+    "name": "Northloop Charging Hub (Demo)",
+    "area": "Pimpri-Chinchwad",
+    "address": "Pimpri-Chinchwad, Pune region (demo location)",
+    "lat": 18.6298,
+    "lng": 73.7997,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st5-c1", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 26, "demoStatus": "available" },
-      { "id": "st5-c2", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 26, "demoStatus": "occupied" },
-      { "id": "st5-c3", "ratedPowerKw": 90,  "connectorType": "CCS2", "pricePerKwh": 22, "demoStatus": "available" }
+      {
+        "id": "st13-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 23,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st13-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st13-c3",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 6, "name": "AmpStop Station", "address": "Hadapsar, Pune",
-    "lat": 18.5089, "lng": 73.9260, "rating": 4.0, "isDemoData": true,
+    "id": 14,
+    "name": "Copperleaf Charging Hub (Demo)",
+    "area": "Chinchwad",
+    "address": "Chinchwad, Pune region (demo location)",
+    "lat": 18.6446,
+    "lng": 73.7639,
+    "rating": 4.8,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st6-c1", "ratedPowerKw": 90, "connectorType": "CCS2",    "pricePerKwh": 20, "demoStatus": "available" },
-      { "id": "st6-c2", "ratedPowerKw": 60, "connectorType": "CHAdeMO", "pricePerKwh": 19, "demoStatus": "occupied" }
+      {
+        "id": "st14-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st14-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st14-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 13,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 7, "name": "SparkWay Charging", "address": "Aundh, Pune",
-    "lat": 18.5580, "lng": 73.8075, "isDemoData": true,
+    "id": 15,
+    "name": "Hillnest Charging Hub (Demo)",
+    "area": "Bavdhan",
+    "address": "Bavdhan, Pune region (demo location)",
+    "lat": 18.5167,
+    "lng": 73.7726,
+    "rating": 3.8,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st7-c1", "ratedPowerKw": 60, "connectorType": "CCS2", "pricePerKwh": 16, "demoStatus": "available" },
-      { "id": "st7-c2", "ratedPowerKw": 60, "connectorType": "CCS2", "pricePerKwh": 16, "demoStatus": "offline" }
+      {
+        "id": "st15-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st15-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
     ]
   },
   {
-    "id": 8, "name": "TurboCharge Point", "address": "Magarpatta, Pune",
-    "lat": 18.5158, "lng": 73.9272, "rating": 4.5, "isDemoData": true,
+    "id": 16,
+    "name": "Westhaven Charging Hub (Demo)",
+    "area": "Warje",
+    "address": "Warje, Pune region (demo location)",
+    "lat": 18.4837,
+    "lng": 73.802,
+    "rating": 4,
+    "isDemoData": true,
     "chargers": [
-      { "id": "st8-c1", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 25, "demoStatus": "occupied" },
-      { "id": "st8-c2", "ratedPowerKw": 120, "connectorType": "CCS2", "pricePerKwh": 25, "demoStatus": "offline" }
+      {
+        "id": "st16-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 16,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st16-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st16-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Citysprout Charging Hub (Demo)",
+    "area": "Swargate",
+    "address": "Swargate, Pune region (demo location)",
+    "lat": 18.5018,
+    "lng": 73.8636,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st17-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 25,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st17-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Sunmeadow Charging Hub (Demo)",
+    "area": "Wagholi",
+    "address": "Wagholi, Pune region (demo location)",
+    "lat": 18.5805,
+    "lng": 73.9823,
+    "rating": 4.4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st18-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 19,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st18-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 17,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st18-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 11,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Valleyglow Charging Hub (Demo)",
+    "area": "Talegaon",
+    "address": "Talegaon, Pune region (demo location)",
+    "lat": 18.7355,
+    "lng": 73.6751,
+    "rating": 4.6,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st19-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 15,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st19-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 10,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Northfield Charging Hub (Demo)",
+    "area": "Chakan",
+    "address": "Chakan, Pune region (demo location)",
+    "lat": 18.7606,
+    "lng": 73.8635,
+    "rating": 4.8,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st20-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 23,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st20-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st20-c3",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Cloudfern Charging Hub (Demo)",
+    "area": "Hinjewadi Phase 2",
+    "address": "Hinjewadi Phase 2, Pune region (demo location)",
+    "lat": 18.598,
+    "lng": 73.715,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st21-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st21-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st21-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 13,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Stonebrook Charging Hub (Demo)",
+    "area": "Hinjewadi Phase 3",
+    "address": "Hinjewadi Phase 3, Pune region (demo location)",
+    "lat": 18.588,
+    "lng": 73.687,
+    "rating": 4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st22-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st22-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Mintcourt Charging Hub (Demo)",
+    "area": "Wakad",
+    "address": "Wakad, Pune region (demo location)",
+    "lat": 18.6055,
+    "lng": 73.7505,
+    "rating": 4.2,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st23-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 16,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st23-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st23-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Cedarpoint Charging Hub (Demo)",
+    "area": "Baner",
+    "address": "Baner, Pune region (demo location)",
+    "lat": 18.5665,
+    "lng": 73.7801,
+    "rating": 4.4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st24-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 25,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st24-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Willowway Charging Hub (Demo)",
+    "area": "Aundh",
+    "address": "Aundh, Pune region (demo location)",
+    "lat": 18.565,
+    "lng": 73.813,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st25-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 19,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st25-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 17,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st25-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 11,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Hillside Charging Hub (Demo)",
+    "area": "Kothrud",
+    "address": "Kothrud, Pune region (demo location)",
+    "lat": 18.5032,
+    "lng": 73.8161,
+    "rating": 4.8,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st26-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 15,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st26-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 10,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Ambercourt Charging Hub (Demo)",
+    "area": "Hadapsar",
+    "address": "Hadapsar, Pune region (demo location)",
+    "lat": 18.4993,
+    "lng": 73.9352,
+    "rating": 3.8,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st27-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 23,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st27-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st27-c3",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Meadowgrid Charging Hub (Demo)",
+    "area": "Magarpatta",
+    "address": "Magarpatta, Pune region (demo location)",
+    "lat": 18.5161,
+    "lng": 73.9328,
+    "rating": 4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st28-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st28-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st28-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 13,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Dawncourt Charging Hub (Demo)",
+    "area": "Kharadi",
+    "address": "Kharadi, Pune region (demo location)",
+    "lat": 18.5612,
+    "lng": 73.9513,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st29-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st29-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Skyfern Charging Hub (Demo)",
+    "area": "Viman Nagar",
+    "address": "Viman Nagar, Pune region (demo location)",
+    "lat": 18.574,
+    "lng": 73.918,
+    "rating": 4.4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st30-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 16,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st30-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st30-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "name": "Brookline Charging Hub (Demo)",
+    "area": "Pimple Saudagar",
+    "address": "Pimple Saudagar, Pune region (demo location)",
+    "lat": 18.599,
+    "lng": 73.7974,
+    "rating": 4.6,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st31-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 25,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st31-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Oakbend Charging Hub (Demo)",
+    "area": "Ravet",
+    "address": "Ravet, Pune region (demo location)",
+    "lat": 18.651,
+    "lng": 73.7354,
+    "rating": 4.8,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st32-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 19,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st32-c2",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 17,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st32-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 11,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "name": "Pinecourt Charging Hub (Demo)",
+    "area": "Nigdi",
+    "address": "Nigdi, Pune region (demo location)",
+    "lat": 18.6506,
+    "lng": 73.7706,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st33-c1",
+        "ratedPowerKw": 60,
+        "connectorType": "CCS2",
+        "pricePerKwh": 15,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st33-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 10,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "name": "Greenarc Charging Hub (Demo)",
+    "area": "Balewadi",
+    "address": "Balewadi, Pune region (demo location)",
+    "lat": 18.576,
+    "lng": 73.776,
+    "rating": 4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st34-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 23,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st34-c2",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 21,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st34-c3",
+        "ratedPowerKw": 60,
+        "connectorType": "CHAdeMO",
+        "pricePerKwh": 18,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "name": "Softglow Charging Hub (Demo)",
+    "area": "Dhanori",
+    "address": "Dhanori, Pune region (demo location)",
+    "lat": 18.594,
+    "lng": 73.893,
+    "rating": 4.2,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st35-c1",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st35-c2",
+        "ratedPowerKw": 120,
+        "connectorType": "CCS2",
+        "pricePerKwh": 26,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st35-c3",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 13,
+        "demoStatus": "unknown"
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "name": "Southgrove Charging Hub (Demo)",
+    "area": "Katraj",
+    "address": "Katraj, Pune region (demo location)",
+    "lat": 18.4529,
+    "lng": 73.8652,
+    "rating": 4.4,
+    "isDemoData": true,
+    "chargers": [
+      {
+        "id": "st36-c1",
+        "ratedPowerKw": 90,
+        "connectorType": "CCS2",
+        "pricePerKwh": 20,
+        "demoStatus": "unknown"
+      },
+      {
+        "id": "st36-c2",
+        "ratedPowerKw": 22,
+        "connectorType": "Type 2",
+        "pricePerKwh": 12,
+        "demoStatus": "unknown"
+      }
     ]
   }
 ]
