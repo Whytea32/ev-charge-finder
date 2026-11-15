@@ -13,6 +13,27 @@ export const DEMO_NOTE =
 
 // The power ratings offered as quick filters (the app's signature feature)
 export const POWER_FILTER_OPTIONS = [60, 90, 120]
+export const DISCOVERY_POWER_OPTIONS = [
+  { value: 'fast', label: 'All fast', description: '30 kW and above' },
+  { value: 30, label: '30 kW' },
+  { value: 60, label: '60 kW' },
+  { value: 90, label: '90 kW' },
+  { value: '120plus', label: '120+ kW' },
+]
+
+export function matchesRatedPower(ratedPowerKw, filter = 'all') {
+  if (filter === 'all') return true
+  if (!Number.isFinite(ratedPowerKw) || ratedPowerKw <= 0) return false
+  if (filter === 'fast') return ratedPowerKw >= 30
+  if (filter === '120plus') return ratedPowerKw >= 120
+  return ratedPowerKw === filter
+}
+
+export function getPowerFilterLabel(filter) {
+  if (filter === 'fast') return '30 kW and above'
+  if (filter === '120plus') return '120 kW and above'
+  return filter === 'all' ? 'All power ratings' : `${filter} kW`
+}
 
 export const STATUS_LABELS = {
   available: 'Available',
@@ -27,7 +48,7 @@ export function hasNumber(value) {
 }
 
 export function getStatusKey(charger) {
-  const status = charger?.demoStatus
+  const status = charger?.recordKind === 'aggregate' || charger?.isDemoData === false ? 'unknown' : charger?.demoStatus
   return Object.hasOwn(STATUS_LABELS, status) ? status : 'unknown'
 }
 
@@ -43,7 +64,7 @@ export function matchesChargerFilters(
   { connector = 'all', availableOnly = false, maxPrice = null } = {},
 ) {
   return (
-    (powerFilter === 'all' || charger.ratedPowerKw === powerFilter) &&
+    matchesRatedPower(charger.ratedPowerKw, powerFilter) &&
     (connector === 'all' || charger.connectorType === connector) &&
     (!availableOnly || getStatusKey(charger) === 'available') &&
     (maxPrice === null || (isNum(maxPrice) && maxPrice >= 0 &&
@@ -56,7 +77,7 @@ export function getChargerFilterLabels(
   { connector = 'all', availableOnly = false, maxPrice = null } = {},
 ) {
   return [
-    powerFilter !== 'all' ? `${powerFilter} kW` : null,
+    powerFilter !== 'all' ? getPowerFilterLabel(powerFilter) : null,
     connector !== 'all' ? connector : null,
     availableOnly ? 'available chargers (demo)' : null,
     maxPrice !== null ? `${formatPrice(maxPrice)} max` : null,
@@ -70,6 +91,7 @@ export function readChargerFilters(searchParams) {
     isNum(Number(rawPrice)) && Number(rawPrice) >= 0 ? Number(rawPrice) : null
   return {
     powerFilter:
+      ['fast', '120plus'].includes(rawPower) ? rawPower :
       rawPower !== null && rawPower.trim() !== '' && Number.isFinite(Number(rawPower))
         ? Number(rawPower)
         : 'all',
@@ -88,7 +110,7 @@ export function getRelevantChargers(station) {
 
 // Distinct power ratings, ascending, e.g. [60, 90, 120]
 export function getPowerRatings(chargers = []) {
-  return [...new Set(chargers.map((c) => c.ratedPowerKw).filter(isNum))].sort((a, b) => a - b)
+  return [...new Set(chargers.map((c) => c.ratedPowerKw).filter((value) => isNum(value) && value > 0))].sort((a, b) => a - b)
 }
 
 export function getMaxPower(chargers = []) {
@@ -97,7 +119,7 @@ export function getMaxPower(chargers = []) {
 }
 
 export function getMinPrice(chargers = []) {
-  const prices = chargers.map((c) => c.pricePerKwh).filter(isNum)
+  const prices = chargers.map((c) => c.pricePerKwh).filter((value) => isNum(value) && value >= 0)
   return prices.length ? Math.min(...prices) : null
 }
 
@@ -111,20 +133,29 @@ export function getConnectorTypes(chargers = []) {
 }
 
 export function formatPower(kw) {
-  return isNum(kw) ? `${kw} kW` : 'Power N/A'
+  return isNum(kw) && kw > 0 ? `${kw} kW` : 'Power N/A'
 }
 
 export function formatPrice(price) {
-  return isNum(price) ? `₹${price}/kWh` : 'Price N/A'
+  return isNum(price) && price >= 0 ? `₹${price}/kWh` : 'Price N/A'
 }
 
 // "₹18/kWh" when all prices agree, "from ₹18/kWh" when they differ, "Price N/A" when none
 export function getPriceLabel(chargers = []) {
-  const prices = chargers.map((c) => c.pricePerKwh).filter(isNum)
+  const prices = chargers.map((c) => c.pricePerKwh).filter((value) => isNum(value) && value >= 0)
   if (prices.length === 0) return 'Price N/A'
   const min = Math.min(...prices)
   const max = Math.max(...prices)
   return min === max ? `₹${min}/kWh` : `from ₹${min}/kWh`
+}
+
+export function getTariffLabel(charger) {
+  const tariff = charger.tariff
+  if (isNum(charger.pricePerKwh) && charger.pricePerKwh >= 0) return formatPrice(charger.pricePerKwh)
+  if (tariff && isNum(tariff.amount) && tariff.amount >= 0 && tariff.currency && tariff.unit) {
+    return `${tariff.currency} ${tariff.amount}/${tariff.unit}`
+  }
+  return 'Price N/A'
 }
 
 export function pluralChargers(count) {
@@ -138,8 +169,8 @@ export function getAvailabilitySummary(chargers = [], noun = 'chargers') {
   if (known.length === 0) return { text: 'Availability unknown', tone: 'unknown' }
   const available = chargers.filter((c) => getStatusKey(c) === 'available').length
   return {
-    text: `Demo: ${available} of ${chargers.length} ${noun} available`,
-    tone: available > 0 ? 'ok' : 'busy',
+    text: `Demo: ${available} of ${chargers.length} ${noun} available${known.length < chargers.length ? ` · ${chargers.length - known.length} unknown` : ''}`,
+    tone: available > 0 ? 'ok' : known.length < chargers.length ? 'unknown' : 'busy',
   }
 }
 
@@ -155,5 +186,5 @@ export function getDetailPath(
   if (availableOnly) params.set('available', 'true')
   if (isNum(maxPrice) && maxPrice >= 0) params.set('maxPrice', String(maxPrice))
   const query = params.toString()
-  return `/station/${stationId}${query ? `?${query}` : ''}`
+  return `/station/${encodeURIComponent(stationId)}${query ? `?${query}` : ''}`
 }

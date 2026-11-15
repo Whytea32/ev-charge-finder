@@ -1,8 +1,10 @@
 import { Check, Plug } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getCalculatorPath } from '../utils/chargingCalculator.js'
+import { getBookingPath } from '../utils/bookings.js'
 import {
-  formatPrice,
+  getTariffLabel,
+  formatPower,
   getChargerFilterLabels,
   getStatusKey,
   getStatusLabel,
@@ -14,7 +16,7 @@ import './ChargerList.css'
 // Every charger unit at a station. The rated power is the large figure on the
 // left, matching the results list. When any charger filter is active the matching
 // units get a "Matches" tag and a tinted row; the others stay readable but quiet.
-function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stationId }) {
+function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stationId, allowDemoBooking = false }) {
   if (chargers.length === 0) {
     return <p className="charger-empty">No charger details listed for this station.</p>
   }
@@ -32,6 +34,7 @@ function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stati
           <li key={charger.id ?? index} className={`charger-row ${state}`}>
             <span className="charger-name">
               {charger.label ?? `Charger ${index + 1}`}
+              {charger.recordKind === 'aggregate' && <span className="charger-group-note">{charger.quantity === null ? 'Reported quantity unknown' : `Reported connections: ${charger.quantity}`} · Individual units unknown</span>}
               {isFiltered && matches && (
                 <span className="match-tag">
                   <Check size={12} strokeWidth={3} aria-hidden="true" />
@@ -40,7 +43,7 @@ function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stati
               )}
             </span>
             <span className="charger-power">
-              {hasNumber(charger.ratedPowerKw) ? (
+              {hasNumber(charger.ratedPowerKw) && charger.ratedPowerKw > 0 ? (
                 <>
                   <b>{charger.ratedPowerKw}</b>
                   <small>kW</small>
@@ -54,8 +57,14 @@ function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stati
                 <Plug size={14} aria-hidden="true" />
                 {charger.connectorType ?? 'Connector N/A'}
               </span>
-              <span>{formatPrice(charger.pricePerKwh)}</span>
+              <span>{getTariffLabel(charger)}</span>
+              {charger.operationalStatus?.state !== 'unknown' && charger.operationalStatus && <span>{charger.operationalStatus.state === 'operational' ? 'Reported operational' : 'Reported out of service'}</span>}
+              {charger.tariff?.notes && <span>{charger.tariff.notes}</span>}
               {stationId && <Link className="charger-calc-link" to={getCalculatorPath(stationId, charger.id)}>Estimate time &amp; cost</Link>}
+              {stationId && allowDemoBooking && charger.recordKind !== 'aggregate' && charger.canBookDemo !== false && <Link
+                className="charger-book-link" to={getBookingPath(stationId, charger.id)}
+                aria-label={`Book demo slot for ${charger.label || charger.id}, ${formatPower(charger.ratedPowerKw)}`}
+              >Book demo slot</Link>}
             </span>
             <span className={`status-chip ${status}`}>
               <span className="status-dot" aria-hidden="true" />

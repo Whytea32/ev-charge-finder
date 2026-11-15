@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Info, MapPin, SearchX, Star } from 'lucide-react'
-import stations from '../data/stations.json'
+import { getStationById, getStations } from '../data/stationRepository.js'
+import { useStationCatalog } from '../hooks/useStationCatalog.jsx'
 import ChargerList from '../components/ChargerList.jsx'
 import PowerBadges from '../components/PowerBadges.jsx'
 import StationActions from '../components/StationActions.jsx'
@@ -18,8 +19,12 @@ import {
   pluralChargers,
   readChargerFilters,
 } from '../utils/chargers.js'
+import { isValidLocation } from '../utils/distance.js'
+import { getEquipmentCountLabel, getEquipmentNoun } from '../data/stationAdapter.js'
+import StationDataInfo from '../components/StationDataInfo.jsx'
 import './StationDetail.css'
 
+const stations = getStations()
 const BACK_TO_LIST = '/#stations'
 
 // Each page names itself in the browser tab; the previous title is restored on leaving
@@ -48,19 +53,22 @@ function NotFound() {
 }
 
 function StationDetail({ tools }) {
+  const catalog = useStationCatalog()
   const { id } = useParams()
   const [searchParams] = useSearchParams()
-  const station = stations.find((s) => s.id === Number(id))
+  const station = getStationById(id)
 
+  if (!station && catalog.status === 'loading') return <section className="container page" role="status">Loading station…</section>
   if (!station) return <NotFound />
-  return <StationView station={station} searchParams={searchParams} tools={tools} />
+  return <StationView station={station} searchParams={searchParams} tools={tools} relatedStations={catalog.stations} />
 }
 
-function StationView({ station, searchParams, tools }) {
+export function StationView({ station, searchParams, tools, relatedStations = stations }) {
   const { name, address, lat, lng, rating, isDemoData, chargers = [] } = station
   useDocumentTitle(`${name} · EV Charge Finder`)
 
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+  const hasLocation = !station.archived && isValidLocation(station)
+  const directionsUrl = hasLocation ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : null
 
   // Detail links carry every criterion used in discovery.
   const { powerFilter, chargerFilters } = readChargerFilters(searchParams)
@@ -89,6 +97,7 @@ function StationView({ station, searchParams, tools }) {
       </Link>
 
       <article className="detail">
+        {station.archived && <p className="demo-note" role="status">Archived demo station. This fictional Pune location is kept only for your saved items and booking history. New reservations and directions are unavailable.</p>}
         <header className="detail-head">
           {isDemoData && <span className="tag-demo">Demo data</span>}
           <h1 className="detail-title">{name}</h1>
@@ -113,25 +122,25 @@ function StationView({ station, searchParams, tools }) {
               </div>
               <div className="glance-row">
                 <dt>Chargers</dt>
-                <dd>{chargers.length}</dd>
+                <dd>{getEquipmentCountLabel(station)}</dd>
               </div>
               <div className="glance-row">
                 <dt>Connectors</dt>
                 <dd>{connectors.length > 0 ? connectors.join(', ') : 'N/A'}</dd>
               </div>
               <div className="glance-row">
-                <dt>Example price</dt>
+                <dt>{isDemoData ? 'Example price' : 'Energy price'}</dt>
                 <dd>{getPriceLabel(chargers)}</dd>
               </div>
               <div className="glance-row">
-                <dt>Sample availability</dt>
+                <dt>{isDemoData ? 'Sample availability' : 'Availability'}</dt>
                 <dd className={`glance-status ${availability.tone}`}>
                   <span className="status-dot" aria-hidden="true" />
                   {availability.text}
                 </dd>
               </div>
               <div className="glance-row">
-                <dt>Demo rating</dt>
+                <dt>{isDemoData ? 'Demo rating' : 'Rating'}</dt>
                 <dd>
                   {hasNumber(rating) ? (
                     <span className="glance-rating">
@@ -146,28 +155,29 @@ function StationView({ station, searchParams, tools }) {
               </div>
             </dl>
 
-            <a
+            {hasLocation && <a
               className="btn btn-primary btn-lg directions-inline"
               href={directionsUrl}
               target="_blank"
               rel="noreferrer"
             >
               {directions}
-            </a>
-            <p className="aside-note">
+            </a>}
+            {hasLocation && <p className="aside-note">
               Opens Google Maps with directions from your current location. Distance and travel
               time are shown there.
-            </p>
+            </p>}
             {isDemoData && <p className="demo-note">{DEMO_NOTE}</p>}
+            {!isDemoData && <StationDataInfo station={station} />}
           </aside>
 
           <section className="detail-main" aria-labelledby="chargers-heading">
             <h2 id="chargers-heading" className="section-title">
-              Charger units <span className="section-count">({chargers.length})</span>
+              {isDemoData ? 'Charger units' : 'Charging equipment'} <span className="section-count">({getEquipmentCountLabel(station)})</span>
             </h2>
             {isFiltered && (
               <p className="match-summary" aria-live="polite">
-                {matching.length} of {chargers.length} {pluralChargers(chargers.length)} match{' '}
+                {matching.length} of {chargers.length} {getEquipmentNoun(chargers) === 'chargers' ? pluralChargers(chargers.length) : 'connector options'} match{' '}
                 {filterLabels.join(', ')}
               </p>
             )}
@@ -176,33 +186,34 @@ function StationView({ station, searchParams, tools }) {
               powerFilter={powerFilter}
               chargerFilters={chargerFilters}
               stationId={station.id}
+              allowDemoBooking={isDemoData && !station.archived}
             />
             <p className="power-note">
               <Info size={16} aria-hidden="true" />
               Rated power is a charger&rsquo;s maximum output. Your vehicle may charge more slowly.
             </p>
             <section className="detail-location" aria-labelledby="location-heading">
-              <h2 id="location-heading" className="section-title">Demo location</h2>
-              <p>{station.area || address} · {lat.toFixed(4)}, {lng.toFixed(4)}</p>
-              <p>This approximate demonstration point is not a verified charging site.</p>
-              <a
+              <h2 id="location-heading" className="section-title">{isDemoData ? 'Demo location' : 'Location'}</h2>
+              <p>{station.area || address} · {hasLocation ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Coordinates not listed'}</p>
+              {isDemoData && <p>This approximate demonstration point is not a verified charging site.</p>}
+              {hasLocation && <a
                 href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
                 target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm"
               >
                 View location <ExternalLink size={14} aria-hidden="true" />
                 <span className="visually-hidden"> on Google Maps (opens in a new tab)</span>
-              </a>
+              </a>}
             </section>
           </section>
         </div>
       </article>
-      <NearbyStations station={station} stations={stations} />
+      {!station.archived && <NearbyStations station={station} stations={relatedStations} />}
 
-      <div className="action-bar">
+      {hasLocation && <div className="action-bar">
         <a className="btn btn-primary btn-lg" href={directionsUrl} target="_blank" rel="noreferrer">
           {directions}
         </a>
-      </div>
+      </div>}
     </div>
   )
 }

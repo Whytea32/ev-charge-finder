@@ -18,13 +18,16 @@
   align-items: center;
   gap: var(--space-2);
 }
-@media (max-width: 850px) {
+@media (max-width: 1000px) {
   .navbar-links .nav-label { display: none; }
 }
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .brand-name { display: none; }
   .navbar-inner { gap: var(--space-2); }
   .navbar-links .btn { min-width: 44px; padding-inline: var(--space-2); }
+}
+@media (max-width: 479px) {
+  .navbar-links { gap: var(--space-1); }
 }
 
 .brand {

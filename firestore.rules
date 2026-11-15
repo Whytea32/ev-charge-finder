@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /stations/{stationId} {
+      allow get: if resource.data.publicationStatus == 'published';
+      allow list: if resource.data.publicationStatus == 'published'
+        && request.query.limit != null && request.query.limit <= 501;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

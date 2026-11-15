@@ -1,135 +1,84 @@
-﻿# EV Charge Finder
+# EV Charge Finder
 
-React + Vite station discovery for Pune and nearby areas, using Leaflet, OpenStreetMap and local demo data. JavaScript and the existing forest-green design are retained.
+React + Vite + JavaScript + Leaflet discovery for Mumbai and Navi Mumbai. The database contains **433 source-listed locations: 359 in the Mumbai discovery window and 74 in the Navi Mumbai window**. Discovery defaults to **118 locations with charging rated at least 30 kW**, shown in batches of 20. Discovery windows include nearby localities; they are not municipal boundaries.
 
-## Run locally
+These are real-source listings, **not field-verified public-access or live-availability guarantees**. Confirm access, connector, tariff and operating status with the operator before travelling. Government/private ownership in the BEE report does not establish public/private access.
+
+## Run
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm test
 npm run lint
 npm run build
 ```
 
-In Windows PowerShell, `npm.cmd` can be used for these commands if `npm.ps1` is blocked by the script execution policy. No new dependencies were required for this expansion.
+Use `npm.cmd` if PowerShell blocks `npm.ps1`. Vite prints the actual local URL; existing sessions may occupy 5173. Keep the same hostname and port to retain browser favourites and demo booking history.
 
-## Features and routes
+## What works
 
-- `/`: linked station list and map, search, prominent 60/90/120 kW filters, connector, maximum price, radius, sample availability and saved-station filters.
-- `/station/:id`: individual chargers, matching-filter highlights, favorites, comparison, charger-specific calculator links, demo location, nearby demo stations and Google Maps directions.
-- `/calculator`: battery, SOC, charger power and price inputs with validated ideal time and energy-cost estimates.
-- `/compare`: up to three selected stations, with all power options, connectors, sample prices, unit counts, demo ratings and distance when a reference is available.
+- Map/list selection, dense-location clusters, searchable station cards, a station preview with next/previous browsing, map fit/expand controls and Mumbai/Navi Mumbai area selection. City selection survives trips to station details.
+- Connector, 30/60/90/120+ kW shortcuts, energy-price and device-distance filters; sorting; saved stations; comparison of up to three stations.
+- Near me selects the nearest matching source listing within 50 km and opens its popup. Up to three nearby choices are ranked by straight-line distance. Returning users with an existing location grant are located automatically.
+- Optional travel mode samples location at most every 15 seconds, refreshes the nearest selection after 500 m of movement, pauses watching when the page is hidden and cleans up the watcher. Location is not persisted to Firestore or browser storage.
+- Station details, source attribution and freshness, Google Maps directions, charger-specific calculator links and charging estimates. Unknown information remains unknown.
+- Cloud Firestore station reads, manual data refresh, timeout/error/retry states and a bundled last-good source catalogue for interrupted cloud connectivity. Map tiles still need their own connection.
+- Existing numeric demo IDs, favourites and booking records remain intact. Archived Pune demo favourites are visible under Saved; their detail pages explain the archive. Existing upcoming demo bookings can be cancelled. New reservations for real or archived equipment are unavailable.
 
-## Demo data and model
+Live occupancy is not connected. Available-only filtering correctly returns no real stations. Unknown prices do not pass an energy-price ceiling. Operational status from a directory never means a connector is free.
 
-`src/data/stations.json` contains **36 demo stations and 91 charger units**. The original eight stations and their charger information are retained; an `area` field was added. New stations use fictional names ending in `(Demo)`, approximate area coordinates and unknown availability. Type 2 examples use 22 kW units; the existing 60/90/120 kW filters remain prominent.
+## Routes
 
-```js
-{
-  id: 9,                         // unique positive integer; used in URLs
-  name: 'Riverleaf Charging Hub (Demo)',
-  area: 'Shivajinagar',
-  address: 'Shivajinagar, Pune region (demo location)',
-  lat: 18.5314,
-  lng: 73.8446,
-  isDemoData: true,
-  // rating is optional and always a sample, never a verified rating
-  chargers: [
-    {
-      id: 'st9-c1',               // unique across the dataset
-      ratedPowerKw: 60,
-      connectorType: 'CCS2',
-      pricePerKwh: 16,            // optional, sample INR/kWh
-      demoStatus: 'unknown'       // optional; never live availability
-    }
-  ]
-}
+**Chargers along your route:** choose **Plan my route**, search/select a start point (or explicitly use your location), then search/select a destination. The road route loads automatically with matching chargers in a 1, 2 or 5 km corridor, ordered along the trip. Power/connector filters, saved IDs and booking history are preserved. These are proximity estimates, not driving detours or live availability. Public Photon/FOSSGIS services are suitable for modest prototype use; production needs a provider and application-wide request limits. See [route planner setup, limitations and checks](docs/ROUTE_PLANNER.md).
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Discovery and saved stations |
+| `/station/:id` | Source-listed station or archived demo details |
+| `/calculator` | Charging estimate; optional station/charger query parameters |
+| `/compare` | Compare selected stations |
+| `/bookings` | Existing browser-only demo history and cancellation |
+| `/booking` | Guarded demo booking route; public real equipment is never reservable |
+
+## Cloud station database
+
+The configured project is `voltgrid-82e86`, default Firestore database in `asia-south1`. Copy `.env.example` to ignored `.env.local` only for a fresh setup; **do not overwrite an existing configured file**. Firebase web-app configuration uses `VITE_FIREBASE_*`; it is public configuration. `OCM_API_KEY` and Google account credentials are server-only and must never use a `VITE_` prefix.
+
+```sh
+npm run stations:import                 # fetch OCM and prepare the combined review report; no DB writes
+npm run stations:import -- --publish    # authenticated server upserts and regenerated fallback snapshot
+npm run stations:verify                # anonymous, read-only cloud validation
 ```
 
-Keep this schema when adding stations. There is no need to rename existing `lat`, `lng`, `ratedPowerKw` or `demoStatus` fields. Status, prices, ratings, location points and station names are demonstrations, not verified operational information. The earlier sample availability fixtures are preserved and explicitly labelled demo. No status simulation or polling is used.
+Publication uses Google Application Default Credentials outside the repository. OCM requests use the configured local key. BEE records come from a pinned, reviewed official report excerpt. Imports preserve stable IDs, skip unchanged content, record private import runs and quarantine records with unsupported rights or invalid locations. They do not automatically delete missing records. See [station data and source rights](docs/STATION_DATA.md) before refreshing or expanding coverage.
 
-## Filter and sorting rules
+Firestore rules allow individual published-station reads and published-only queries capped at 501. All browser writes and all other collections are denied. Admin imports use IAM and bypass client rules. Budget alerts, provider monitoring and App Check are follow-up production work; public reads can still incur usage costs.
 
-- Every word in search must occur in the station name, area or address, regardless of word order.
-- Power, connector, maximum price and sample availability must match the **same individual charger**. A station appears only once if one or more units match.
-- Unknown prices do not pass a maximum-price filter; unknown status does not pass available-only.
-- Filtered station copies carry `matchingChargers`. List rows, markers, popups, cheapest badges and price/power sorting use those matching units.
-- Power sort uses the highest rated output among matching units. Price sort uses their lowest listed price. Missing sort values go last.
-- Radius uses straight-line distance and includes the radius boundary. Choose Near me, or explicitly select Pune centre as a demo reference. Radius is disabled until a valid reference exists.
-- Power-filter counts also respect search, saved stations, connector, price, availability and radius.
-- Reset filters clears search, power, connector, maximum price, radius, availability and saved-only. Location, sort and the mobile view are retained.
-- Discovery settings persist across route changes in memory; refreshing starts a fresh discovery session. Charger filters travel in detail URLs.
+## Local database and security checks
 
-## Favorites and comparison
+Requires Java 21+ and Firebase CLI. The project uses the existing Node test runner, Firebase SDKs and the small rules-testing package.
 
-Favorites are stored as unique numeric station IDs under `ev-charge-finder:favorites:v1` in localStorage. Invalid, duplicate and stale IDs are discarded when read. If storage is blocked or full, favorites still work in memory and a status message explains that they will not survive refresh. Only IDs are saved; coordinates and location history are not stored.
+```sh
+npm run test:database  # isolated demo-voltgrid emulator: seed, client/model round trip and rules checks
+npm run test:rules     # rules checks only
+npm run emulators     # local Firestore, never the cloud project
+```
 
-Comparison is shared between discovery and detail pages for the current visit. Selection is capped at three. Remove a selection to add another; refreshing clears comparison. Comparison shows whole-station capabilities rather than the current matching-charger subset.
+In another PowerShell terminal, while the emulator is running:
 
-## Calculator
+```powershell
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+npm run emulator:seed
+npm run dev:emulator
+```
 
-Energy = battery capacity × (target SOC − current SOC) / 100.
+The emulator development script overrides Firebase configuration only for its own process. It does not edit `.env.local`. Stop it and use `npm run dev` to return to cloud data. Tests and seeding reject non-local emulator targets. Emulator data is disposable; the database test clears that isolated demo database.
 
-Ideal duration in minutes = energy / charger power × 60.
+## Validation and release
 
-Energy cost = energy × price per kWh.
+See [manual and automated validation](docs/VALIDATION.md). Browser visual/interaction checks remain required where automation is unavailable. The deployment configuration is unchanged; Vercel uses the existing SPA rewrites, `npm run build`, and `dist`. Firebase web configuration must also be set in the deployment environment for cloud refresh; the source snapshot still supports discovery without it.
 
-Battery capacity and charger power must be positive; SOC must be within 0–100 with target greater than current; price must be non-negative. Blank, non-finite and overflowing inputs produce errors instead of estimates. Duration is rounded up to whole minutes; money uses INR with Indian digit grouping. Real charging curves, temperature, vehicle limits, charging losses and additional fees are not modelled. Charger links prefill power and the listed sample price; missing prices must be entered manually.
+No account system, payment service, real booking API or live occupancy feed is implemented. Demo booking history remains browser-only under `ev-charge-finder:bookings:v1`; favourites retain `ev-charge-finder:favorites:v1`. Different origins, profiles and devices have separate browser records. The historical demo implementation and its booking/timezone rules are preserved in [the archive reference](docs/DEMO_HISTORY.md).
 
-## Validation and manual browser checks
-
-The dependency-free Node tests cover dataset integrity, legacy filtering, same-unit matching, price/radius boundaries, coordinate validation, calculator errors, storage failures, comparison limits and nearby stations. Vite/React server-rendering tests exercise all 36 station detail routes, unknown IDs, combined-filter highlights, calculator prefilling and comparison states. These rendering tests do not execute Leaflet or replace browser interaction checks.
-
-Run `npm test`, `npm run lint` and `npm run build` after changes. For the browser checks, run `npm run dev` and use the URL printed by Vite:
-
-1. Reset filters: expect 36 stations. Search for Talegaon, Chakan, Kharadi and Shivajinagar; check the corresponding markers and detail links.
-2. Select Type 2 with all other filters cleared: expect 20 stations. Select 120 kW with Type 2: expect an empty result. Reset restores all 36.
-3. Select 120 kW + CCS2 + Available only (demo): expect GreenVolt Hub, ChargeNest Station and PowerLane Fast Charge. The other new stations have unknown status and are excluded. Open details and verify only the appropriate units are highlighted.
-4. With no location selected, radius must be disabled. Choose Pune centre (demo reference), then 5 km: expect 4 stations. Try 10/25/50 km and nearest-first sorting. Distances must say which reference is used.
-5. Set maximum price to 0: expect no stations. Clear it, set 20, then combine with power/connector filters. Price and cheapest indicators must use matching units. Remove a chip and then use Reset filters.
-6. Click a list row/title and then a map marker. Selection must agree. Pan away and choose Recenter after selecting a reference. Try changing filters quickly and opening details; check for console errors. With no results, the map must show a clear message.
-7. Save a station, open its details, toggle Save there, and return. Save again, refresh and choose Saved in the navigation; it must still be present. Remove it from the saved-only view and confirm the empty state is useful.
-8. Compare three stations from rows/details. Adding a fourth must be disabled. Remove one using the selection tray and add another. Open comparison; verify all attributes and removal/empty states. On mobile, the table scrolls inside its own panel.
-9. Open Calculator from navigation. Defaults should produce 36 kWh, 36 minutes and ₹648.00. Try 90/120 kW, zero price, blank inputs, zero capacity, negative values, SOC above 100 and target at/below current.
-10. Open GreenVolt Hub's 120 kW unit calculator: power 120 and sample price 24 should be prefilled, giving 18 minutes and ₹864.00 with the default battery/SOC. A charger without price should request a price.
-11. Open `/station/36` directly, then `/station/99999`. The first must render and the second must show Station not found. Check nearby recommendations exclude the current station and directions open a new tab.
-12. Test 1440 px desktop, 768 px tablet and 375 px mobile, plus 320 px if possible. Check navigation, filter wrapping, charger rows, calculator validation, comparison, map/list toggle, keyboard focus, buttons and detail-page directions bar. Browser geolocation needs localhost or HTTPS; test permission rejection as well as success.
-
-Tile loading, geolocation and external Google Maps links need an actual browser/network. Full client runtime, mobile interaction, browser storage events and screen-reader behavior should be checked manually if browser automation is unavailable.
-
-## Files in this feature expansion
-
-New:
-
-- `src/hooks/useStationTools.js`
-- `src/utils/stationTools.js`, `src/utils/chargingCalculator.js`
-- `src/components/StationActions.jsx`, `src/components/StationActions.css`
-- `src/components/CompareTray.jsx`, `src/components/CompareTray.css`
-- `src/components/NearbyStations.jsx`, `src/components/NearbyStations.css`
-- `src/pages/Calculator.jsx`, `src/pages/Calculator.css`
-- `src/pages/Compare.jsx`, `src/pages/Compare.css`
-- `tests/dataset.test.js`, `tests/advanced-discovery.test.js`
-- `tests/station-tools.test.js`, `tests/charging-calculator.test.js`, `tests/rendering.test.js`
-
-Updated:
-
-- `src/data/stations.json`, `src/App.jsx`
-- `src/hooks/useDiscoveryState.js`, `src/hooks/useGeolocation.js`
-- `src/utils/chargers.js`, `src/utils/filterStations.js`, `src/utils/distance.js`
-- `src/pages/Home.jsx`, `src/pages/StationDetail.jsx`, `src/pages/StationDetail.css`
-- `src/components/ChargerFilters.jsx`, `src/components/ChargerFilters.css`
-- `src/components/ChargerList.jsx`, `src/components/ChargerList.css`
-- `src/components/StationRow.jsx`
-- `src/components/MapView.jsx`, `src/components/MapView.css`
-- `src/components/ResultsBar.jsx`
-- `src/components/Navbar.jsx`, `src/components/Navbar.css`
-- `src/styles/base.css`, `tests/discovery-filters.test.js`, `README.md`
-
-Existing uncommitted redesign files and prior deletions were preserved. No dependencies, environment variables, secrets, hosting settings, authentication or backend were added or changed. No commit or push is part of this expansion.
-
-## Deployment and future work
-
-Existing Vercel setup is unchanged: root directory `ev-charge-finder` when nested in the repository, build `npm run build`, output `dist`. `vercel.json` rewrites allow direct loading of station and tool routes. Review and commit/push only when explicitly authorized.
-
-Useful follow-up work is vehicle connector/power-limit profiles, browser end-to-end tests and optional favorite import/export. Firebase, accounts, live providers, real availability and verified pricing remain separate future phases requiring an explicit decision.
+The code is ready for review locally. Git commits, pushes and website deployment require the user's next explicit instruction.

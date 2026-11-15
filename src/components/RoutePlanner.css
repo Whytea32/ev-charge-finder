@@ -1,0 +1,53 @@
+.route-planner { flex-shrink: 0; border-bottom: 1px solid #d7e0d1; background: #f3f7ee; }
+.intro-link { border: 0; background: transparent; padding: 0; min-height: 44px; }
+.route-planner-heading { display: flex; align-items: center; gap: 8px; padding: 0 20px; }
+.route-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 16px 0; border: 0; background: transparent; color: var(--color-primary); text-align: left; }
+.route-symbol { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #e0ebd6; }
+.route-toggle strong { display: block; font-size: 14px; }
+.route-toggle small { display: block; margin-top: 5px; color: #53634a; font-size: 12px; line-height: 1.5; }
+.route-toggle-label { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-left: 12px; font-size: 12px; white-space: nowrap; font-weight: 600; }
+.route-planner-fields { padding: 0 20px 14px; }
+.route-privacy, .route-help, .route-attribution { font-size: 11px; line-height: 1.65; color: #53634a; }
+.route-privacy { margin: 0 0 14px; }
+.route-fields-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(180px,.6fr); gap: 16px; }
+.route-place, .route-fields-grid > div { min-width: 0; }
+.route-place label, .route-corridor { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; }
+.route-place label { margin-bottom: 7px; }
+.route-input { display: flex; gap: 4px; padding: 0 5px 0 12px; border: 1px solid #9aaa8e; border-radius: 8px; background: white; }
+.route-input:focus-within { outline: 2px solid #5d784a; outline-offset: 2px; }
+.route-input input { min-width: 0; width: 100%; min-height: 44px; background: transparent; border: 0; color: var(--color-text); font-size: 13px; }
+.route-input input:focus-visible { outline: 0; }
+.route-input .icon-button { flex-shrink: 0; align-self: center; }
+.route-input .icon-button:disabled { opacity: .4; cursor: default; }
+.route-place-selected { display: block; margin-top: 5px; color: #3b6236; font-size: 11px; }
+.route-corridor select { min-width: 0; min-height: 46px; padding: 8px; border: 1px solid #9aaa8e; border-radius: 8px; background: white; color: var(--color-text); font-size: 12px; }
+.route-corridor small { color: #53634a; font-size: 11px; line-height: 1.5; font-weight: 400; }
+.route-gps { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.route-help { margin: 10px 0 0; }
+.route-place-results { margin-top: 8px; padding: 8px; border: 1px solid #d3deca; border-radius: 8px; background: white; }
+.route-place-results p, .route-place > p { margin: 4px 0; font-size: 12px; line-height: 1.6; }
+.route-place-results ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.route-place-results button { display: flex; gap: 12px; align-items: center; justify-content: space-between; width: 100%; padding: 10px 4px; min-height: 44px; border: 0; border-bottom: 1px solid #ecf0e8; background: transparent; text-align: left; font-size: 12px; color: var(--color-primary); line-height: 1.5; }
+.route-place-results button:hover { background: #f1f6ec; }
+.route-place-results button svg { flex-shrink: 0; }
+.route-feedback { margin: 0; padding: 10px 20px; font-size: 12px; line-height: 1.6; }
+.route-error { color: #90321d; }
+.route-summary { display: flex; flex-wrap: wrap; gap: 7px 18px; padding: 12px 20px; background: #e7f0df; color: #354f2e; font-size: 12px; line-height: 1.7; }
+.route-summary strong { overflow-wrap: anywhere; }
+.route-summary span { flex-basis: 100%; }
+.route-directions { display: inline-flex; align-items: center; gap: 8px; margin: 4px 20px; min-height: 36px; }
+.route-attribution { margin: 0; padding: 0 20px 12px; }
+.route-attribution a { color: inherit; text-underline-offset: 2px; }
+.row-route-distance { margin: 7px 0; font-size: 11px; line-height: 1.6; color: #3e6036; }
+.explorer.is-expanded .route-planner-fields { max-height: 30dvh; overflow-y: auto; }
+@media (max-width: 900px) { .route-fields-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .route-corridor { grid-column: 1 / -1; } }
+@media (max-width: 600px) {
+  .route-planner-heading { padding: 0 14px; }
+  .route-toggle { gap: 9px; flex-wrap: wrap; }
+  .route-toggle > span:nth-child(2) { flex: 1; min-width: 0; }
+  .route-toggle-label { margin-left: 49px; padding-left: 0; }
+  .route-planner-fields { padding: 0 14px 14px; }
+  .route-fields-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .route-summary, .route-feedback { padding: 10px 14px; }
+  .route-attribution { padding: 0 14px 12px; }
+}

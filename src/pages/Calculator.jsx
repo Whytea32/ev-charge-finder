@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Calculator as CalculatorIcon } from 'lucide-react'
-import stations from '../data/stations.json'
+import { getStationById } from '../data/stationRepository.js'
+import { useStationCatalog } from '../hooks/useStationCatalog.jsx'
 import { calculateCharging, formatDuration, formatInr } from '../utils/chargingCalculator.js'
+import { getDetailPath } from '../utils/chargers.js'
 import './Calculator.css'
 
 const FIELDS = [
@@ -53,7 +55,7 @@ function CalculatorForm({ charger }) {
         <p className="estimate-note">
           Ideal estimate using constant charger power. Actual time varies with charging curves,
           temperature and your vehicle’s charging limit. Cost excludes charging losses, taxes,
-          parking and session fees. Station prices are demo values.
+          parking and session fees. Check the station's tariff and additional fees before travelling.
         </p>
       </section>
     </div>
@@ -61,18 +63,19 @@ function CalculatorForm({ charger }) {
 }
 
 function Calculator() {
+  useStationCatalog()
   const [params] = useSearchParams()
-  const station = stations.find((s) => String(s.id) === params.get('station'))
+  const station = getStationById(params.get('station'))
   const charger = station?.chargers.find((c) => c.id === params.get('charger'))
   return (
     <section className="container page calculator-page">
-      <Link className="back-link" to={station ? `/station/${station.id}` : '/#stations'}>
+      <Link className="back-link" to={station ? getDetailPath(station.id) : '/#stations'}>
         {station ? 'Back to station' : 'Find charging stations'}
       </Link>
       <h1>Plan your charge</h1>
       <p className="tool-intro">
         Estimate the energy, time and cost of your next charge.
-        {charger ? ` Prefilled with ${station.name} · ${charger.ratedPowerKw} kW (demo).` : ' Starting values are illustrative; enter your vehicle and charger details.'}
+        {charger ? ` Prefilled with ${station.name} · ${charger.ratedPowerKw ?? 'unknown'} kW${station.isDemoData ? ' (demo)' : ''}.` : ' Starting values are illustrative; enter your vehicle and charger details.'}
       </p>
       <CalculatorForm key={charger?.id ?? 'default'} charger={charger} />
     </section>

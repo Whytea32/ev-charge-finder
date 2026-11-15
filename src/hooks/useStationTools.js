@@ -4,14 +4,17 @@ import { COMPARE_LIMIT, loadFavorites, storeFavorites, toggleStationId } from '.
 export function useStationTools(stations) {
   const validIds = useMemo(() => stations.map((station) => station.id), [stations])
   const [saved, setSaved] = useState(() => {
-    try { return loadFavorites(window.localStorage, validIds) }
+    try {
+      // Preserve source IDs which a temporarily offline catalogue cannot resolve.
+      return loadFavorites(window.localStorage, validIds, true)
+    }
     catch { return { ids: [], error: 'Browser storage is unavailable. Favorites will last for this visit only.' } }
   })
   const latestFavorites = useRef(saved.ids)
   const [compareIds, setCompareIds] = useState([])
 
   function toggleFavorite(id) {
-    const ids = toggleStationId(latestFavorites.current, id, validIds)
+    const ids = toggleStationId(latestFavorites.current, id, [...new Set([...validIds, ...latestFavorites.current])])
     latestFavorites.current = ids
     let error
     try { error = storeFavorites(window.localStorage, ids) }

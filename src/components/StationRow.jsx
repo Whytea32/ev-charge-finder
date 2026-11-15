@@ -14,6 +14,7 @@ import {
   hasNumber,
   pluralChargers,
 } from '../utils/chargers.js'
+import { getEquipmentNoun } from '../data/stationAdapter.js'
 import './StationRow.css'
 
 // One station in the results list. The large kW figure on the left is the
@@ -23,14 +24,14 @@ import './StationRow.css'
 function StationRow({ station, tools, isCheapest, powerFilter = 'all', chargerFilters, selected, onSelect }) {
   const { id, name, address, rating, distanceKm, chargers = [] } = station
   const filterLabels = getChargerFilterLabels(powerFilter, chargerFilters)
-  const isFiltered = filterLabels.length > 0
+  const isFiltered = filterLabels.some((label) => label !== '30 kW and above')
   const matching = getRelevantChargers(station)
   const power = getMaxPower(matching)
   const ratings = getPowerRatings(chargers)
   const connectors = getConnectorTypes(matching)
   const availability = getAvailabilitySummary(
     matching,
-    isFiltered ? 'matching chargers' : 'chargers',
+    isFiltered ? `matching ${getEquipmentNoun(matching)}` : getEquipmentNoun(matching),
   )
 
   // Links inside the row keep their own behaviour; everything else selects
@@ -56,21 +57,24 @@ function StationRow({ station, tools, isCheapest, powerFilter = 'all', chargerFi
       <div className="row-body">
         <div className="row-head">
           <h3 className="row-name">
-            <button type="button" className="row-select" aria-pressed={selected} onClick={() => onSelect(id)}>
-              {name}
+            {station.operator && <span className="row-network">{station.operator}</span>}
+            <button type="button" className="row-select" aria-label={name} aria-pressed={selected} onClick={() => onSelect(id)}>
+              {station.operator && name.startsWith(`${station.operator} · `) ? name.slice(station.operator.length + 3) : name}
             </button>
           </h3>
           {isCheapest && <span className="tag-cheapest">Cheapest</span>}
         </div>
 
         <p className="row-address">{address}</p>
+        {hasNumber(station.routeProgressKm) && hasNumber(station.routeOffsetKm) && <p className="row-route-distance">≈ {station.routeProgressKm.toFixed(1)} km from start · {station.routeOffsetKm.toFixed(1)} km off route (straight-line)</p>}
+        {!station.isDemoData && <p className="row-access">{station.access?.type === 'public' ? 'Public access listed' : station.access?.type === 'restricted' ? 'Access restrictions apply' : station.access?.type === 'private' ? 'Private access' : 'Confirm access with operator'}</p>}
 
-        {(ratings.length > 1 || isFiltered) && (
+        {(ratings.length > 1 || (isFiltered && matching.length !== chargers.length)) && (
           <div className="row-ratings">
             {ratings.length > 1 && <PowerBadges chargers={chargers} powerFilter={powerFilter} />}
-            {isFiltered && (
+            {isFiltered && matching.length !== chargers.length && (
               <span className="row-match">
-                {matching.length} of {chargers.length} {pluralChargers(chargers.length)} match{' '}
+                {matching.length} of {chargers.length} {getEquipmentNoun(chargers) === 'chargers' ? pluralChargers(chargers.length) : 'connector options'} match{' '}
                 {filterLabels.join(', ')}
               </span>
             )}
@@ -86,11 +90,11 @@ function StationRow({ station, tools, isCheapest, powerFilter = 'all', chargerFi
           {hasNumber(rating) && (
             <li>
               <Star size={14} fill="currentColor" aria-hidden="true" />
-              Demo {rating}
+              {station.isDemoData ? 'Demo ' : ''}{rating}
               <span className="visually-hidden"> out of 5</span>
             </li>
           )}
-          {distanceKm !== undefined && (
+          {hasNumber(distanceKm) && distanceKm >= 0 && (
             <li>
               <MapPin size={14} aria-hidden="true" />
               {distanceKm.toFixed(1)} km away
@@ -99,16 +103,17 @@ function StationRow({ station, tools, isCheapest, powerFilter = 'all', chargerFi
         </ul>
 
         <div className="row-foot">
-          <span className={`row-status ${availability.tone}`}>
+          <span className={`row-status ${availability.tone}${station.isDemoData ? '' : ' visually-hidden'}`}>
             <span className="status-dot" aria-hidden="true" />
             {availability.text}
           </span>
+          {tools && !station.isDemoData && <StationActions station={station} tools={tools} />}
           <Link to={getDetailPath(id, powerFilter, chargerFilters)} className="row-link">
             View details
             <ChevronRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        {tools && <StationActions station={station} tools={tools} />}
+        {tools && station.isDemoData && <StationActions station={station} tools={tools} />}
       </div>
     </article>
   )

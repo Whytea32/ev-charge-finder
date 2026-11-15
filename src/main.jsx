@@ -6,11 +6,14 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/tokens.css'
 import './styles/base.css'
 import App from './App.jsx'
+import { StationCatalogProvider } from './hooks/useStationCatalog.jsx'
+import './styles/refinement.css'
+import AppErrorBoundary from './components/AppErrorBoundary.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AppErrorBoundary><StationCatalogProvider><App /></StationCatalogProvider></AppErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 )

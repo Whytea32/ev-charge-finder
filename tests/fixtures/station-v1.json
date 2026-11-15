@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture:synthetic/station-1",
+  "isDemoData": false,
+  "name": "Synthetic station model fixture",
+  "address": "Test address only",
+  "area": "Test area",
+  "publicationStatus": "published",
+  "location": {
+    "lat": null,
+    "lng": null,
+    "accuracyMeters": null
+  },
+  "access": {
+    "type": "restricted",
+    "hours": "Test hours",
+    "notes": "Synthetic access note"
+  },
+  "sources": [
+    {
+      "provider": "Fixture provider",
+      "stationId": "synthetic-only",
+      "operatorId": "fixture-operator",
+      "url": "https://example.test/source",
+      "importedAt": "2026-11-12T10:00:00+05:30",
+      "sourceUpdatedAt": "2026-11-10T00:00:00Z",
+      "sourceVerifiedAt": "2025-01-01T00:00:00Z",
+      "attribution": "Synthetic attribution for tests",
+      "license": {
+        "name": "Fixture license",
+        "url": "https://example.test/license",
+        "redistributionAllowed": true
+      }
+    }
+  ],
+  "verification": {
+    "verifiedAt": null,
+    "method": null,
+    "evidenceUrl": null
+  },
+  "evses": [
+    {
+      "id": "fixture-unit-1",
+      "label": "Identified test unit",
+      "operationalStatus": {
+        "state": "operational",
+        "observedAt": "2026-11-11T00:00:00Z"
+      },
+      "connectors": [
+        {
+          "id": "dc",
+          "type": "CCS2",
+          "ratedPowerKw": 60,
+          "tariff": {
+            "currency": "INR",
+            "unit": "kWh",
+            "amount": 18,
+            "notes": "Synthetic energy tariff"
+          },
+          "demoStatus": "available"
+        },
+        {
+          "id": "ac",
+          "type": "Type 2",
+          "ratedPowerKw": 22,
+          "tariff": {
+            "currency": "INR",
+            "unit": "hour",
+            "amount": 99,
+            "notes": "Synthetic hourly tariff"
+          },
+          "demoStatus": "available"
+        }
+      ]
+    }
+  ],
+  "connectionGroups": [
+    {
+      "id": "fixture-group-1",
+      "connectorType": "CHAdeMO",
+      "ratedPowerKw": 120,
+      "quantity": 4
+    },
+    {
+      "id": "fixture-group-2",
+      "connectorType": null,
+      "ratedPowerKw": null,
+      "quantity": null
+    }
+  ]
+}

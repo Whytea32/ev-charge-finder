@@ -1,17 +1,22 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Calculator, GitCompareArrows, Heart, MapPin, Zap } from 'lucide-react'
+import { CalendarDays, Calculator, GitCompareArrows, Heart, MapPin, Zap } from 'lucide-react'
 import { scrollToId } from '../utils/scroll.js'
 import './Navbar.css'
 
-function Navbar({ onShowFavorites, favoriteCount, compareCount }) {
+function Navbar({ onShowFavorites, onShowDiscovery, favoriteCount, compareCount }) {
   const { pathname } = useLocation()
   const onHome = pathname === '/'
 
   // Already on the home page: scroll instead of navigating to the same URL
   function handleLogoClick() {
+    onShowDiscovery?.()
     if (onHome) window.scrollTo({ top: 0 })
   }
   function handleFindClick(event) {
+    onShowDiscovery?.()
+    scrollToStations(event)
+  }
+  function scrollToStations(event) {
     if (onHome) {
       event.preventDefault()
       scrollToId('stations')
@@ -19,9 +24,9 @@ function Navbar({ onShowFavorites, favoriteCount, compareCount }) {
   }
 
   return (
-    <header className="navbar on-dark">
+    <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand" onClick={handleLogoClick}>
+        <Link to="/" className="brand" aria-label="EV Charge Finder home" onClick={handleLogoClick}>
           <span className="brand-mark">
             <Zap size={18} strokeWidth={2.5} aria-hidden="true" />
           </span>
@@ -29,8 +34,11 @@ function Navbar({ onShowFavorites, favoriteCount, compareCount }) {
         </Link>
 
         <nav className="navbar-links" aria-label="Main navigation">
+        <Link to="/bookings" className="btn btn-on-dark btn-sm" aria-label="My Bookings" aria-current={pathname === '/bookings' ? 'page' : undefined}>
+          <CalendarDays size={16} aria-hidden="true" /><span className="nav-label">My Bookings</span>
+        </Link>
         <Link to="/#stations" className="btn btn-on-dark btn-sm" aria-label={`Favorites (${favoriteCount})`}
-          onClick={(event) => { onShowFavorites(); handleFindClick(event) }}>
+          onClick={(event) => { onShowFavorites(); scrollToStations(event) }}>
           <Heart size={16} aria-hidden="true" /><span className="nav-label">Saved ({favoriteCount})</span>
         </Link>
         <Link to="/calculator" className="btn btn-on-dark btn-sm" aria-label="Charging calculator">

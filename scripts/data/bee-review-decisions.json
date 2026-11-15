@@ -1,0 +1,6 @@
+{
+  "merges": {
+    "1d6651f827b31fda6dce": "3731fd62f96aaf766809"
+  },
+  "notes": "Phoenix Marketcity Kurla records on PDF page 744 have the same operator, coordinates and venue; LBS Rd is an address abbreviation. Merge their connection groups and retain both row locators. Other exact-coordinate pairs describe different wings or different addresses and remain separate source listings pending field review."
+}

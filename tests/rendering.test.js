@@ -15,7 +15,14 @@ const tools = {
 // Render actual JSX using the existing Vite setup, without a browser dependency.
 // Leaflet still requires manual browser interaction checks.
 test('React pages render with real data and route parameters', async (t) => {
-  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' })
+  const vite = await createServer({
+    cacheDir: `${process.cwd()}/.local/test-cache/${process.pid}`,
+    // SSR rendering tests do not need browser dependency pre-bundling.
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true, hmr: false, ws: false },
+    appType: 'custom',
+    logLevel: 'error',
+  })
   try {
     const { default: Detail } = await vite.ssrLoadModule('/src/pages/StationDetail.jsx')
     const { default: Calculator } = await vite.ssrLoadModule('/src/pages/Calculator.jsx')
@@ -29,7 +36,9 @@ test('React pages render with real data and route parameters', async (t) => {
         assert.ok(html.includes(station.name), `Station ${station.id}`)
         assert.ok(html.includes('Charger units'))
         assert.ok(html.includes('Demo location'))
-        assert.ok(html.includes('Nearby demo stations'))
+        assert.ok(html.includes('Archived demo station'))
+        assert.ok(!html.includes('Get directions'))
+        assert.ok(!html.includes('Book demo slot'))
         assert.ok(html.includes('Estimate time &amp; cost'))
       }
       const missing = renderRoute('/station/99999', '/station/:id', h(Detail, { tools }))
