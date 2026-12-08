@@ -93,7 +93,7 @@ export function createRouteServices({ fetchImpl = (...args) => fetch(...args), g
       const found = cached(placesCache, key)
       if (found) return found
       const url = new URL(geocoderUrl)
-      url.search = new URLSearchParams({ q: clean, limit: '5', lang: 'en', lat: '19.06', lon: '72.97', bbox: '68,6,98,37' }).toString()
+      url.search = new URLSearchParams({ q: clean, limit: '5', lang: 'en', lat: '19.4', lon: '76', bbox: '68,6,98,37' }).toString()
       return save(placesCache, key, parsePlaces(await request(url.toString(), signal)))
     },
     async getRoute(origin, destination, signal) {

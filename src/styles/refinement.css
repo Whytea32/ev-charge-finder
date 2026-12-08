@@ -37,3 +37,5 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 1000px) { .navbar .container { padding-inline: 24px; } .navbar-links .btn { min-width: 42px; padding-inline: 10px; } }
 @media (max-width: 600px) { :root { --header-height: 64px; } .navbar .container { padding-inline: 16px; } .brand-name { display: inline; font-size: 15px; max-width: 80px; white-space: normal; line-height: 1.05; letter-spacing: -.4px; } .brand { gap: 8px; } .navbar-links { gap: 0; } .navbar-links .btn { min-width: 40px; min-height: 44px; padding: 0 9px; } .navbar-links .btn:last-child { margin-left: 3px; } .container.page { padding-top: 24px; } .detail-head { padding: 22px; } }
 @media (max-width: 390px) { .brand-name { display:none; } }
+
+.development-notice { padding: 14px 18px; background: #fff4dc; color: #674c1b; border: 1px solid #e3c88c; border-radius: 9px; font-size: 13px; line-height: 1.7; }

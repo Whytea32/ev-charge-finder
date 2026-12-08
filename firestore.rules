@@ -1,14 +1,168 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /stations/{stationId} {
-      allow get: if resource.data.publicationStatus == 'published';
-      allow list: if resource.data.publicationStatus == 'published'
-        && request.query.limit != null && request.query.limit <= 501;
+    function signedIn() { return request.auth != null && request.auth.token.get('email','') is string && request.auth.token.get('email','').size() > 0; }
+    function verified() { return signedIn() && request.auth.token.get('email_verified',false) == true; }
+    function admin() { return verified() && request.auth.token.get('admin',false) == true && get(/databases/$(database)/documents/adminRoles/$(request.auth.uid)).data.active == true; }
+    function development() {
+      let config=get(/databases/$(database)/documents/bookingConfig/public);
+      return config != null && config.data.get('developmentMode',false) == true;
+    }
+    function bounded(n) { return request.query.limit != null && request.query.limit <= n; }
+    function published(id) {
+      let s=get(/databases/$(database)/documents/stations/$(id)).data;
+      return s.publicationStatus == 'published' && s.isDemoData == false;
+    }
+    function day(ms) { return int((ms + 19800000) / 86400000); }
+    function validRange(d) {
+      return d.startAtMs is int && d.endAtMs is int && d.startAtMs > request.time.toMillis()
+        && d.startAtMs % 1800000 == 0 && d.endAtMs-d.startAtMs in [1800000,3600000,5400000,7200000]
+        && day(d.startAtMs)==day(d.endAtMs) && day(d.startAtMs)>=day(request.time.toMillis()) && day(d.startAtMs)<=day(request.time.toMillis())+6
+        && (d.startAtMs+19800000)%86400000>=21600000 && (d.endAtMs+19800000)%86400000<=79200000;
+    }
+    function validSetting(d,dev) {
+      return d.keys().hasOnly(['schemaVersion','stationId','chargerId','ratedPowerKw','pricePerKwh','connectorType','operationalStatus','note','equipmentReference','equipmentVerified','bookingEnabled','resourceId','revision','updatedAt','developmentOnly'])
+        && d.schemaVersion==1 && d.get('developmentOnly',false)==dev && d.stationId is string && d.chargerId is string && d.chargerId.size()>0 && d.chargerId.size()<=600 && published(d.stationId)
+        && (d.ratedPowerKw==null || (d.ratedPowerKw is number && d.ratedPowerKw>0 && d.ratedPowerKw<=1000))
+        && (d.pricePerKwh==null || (d.pricePerKwh is number && d.pricePerKwh>=0 && d.pricePerKwh<=1000))
+        && d.connectorType is string && d.connectorType.size()>0 && d.connectorType.size()<=120
+        && (dev || d.connectorType in ['CCS2','CHAdeMO','Type 2','Bharat DC-001','Bharat AC-001','GB/T','Other'])
+        && d.operationalStatus in ['unknown','operational','out-of-service']
+        && d.note is string && d.note.size()<=500 && d.equipmentReference is string && d.equipmentReference.size()<=80
+        && d.equipmentVerified is bool && (!dev || d.equipmentVerified==false)
+        && d.bookingEnabled is bool && d.resourceId is string && d.resourceId.size()<=600
+        && (!d.bookingEnabled || (d.equipmentReference.size()>0 && d.resourceId.size()>0 && (dev || (d.equipmentVerified && d.operationalStatus=='operational'))))
+        && (d.resourceId=='' || (dev ? d.resourceId.matches('^dev:.*') : !d.resourceId.matches('^dev:.*')))
+        && d.revision is int && d.updatedAt==request.time;
+    }
+    function setting(d) {
+      let name=d.get('developmentOnly',false)?'developmentChargerSettings':'chargerSettings';
+      return get(/databases/$(database)/documents/$(name)/$(d.settingId)).data;
+    }
+    function matchingTerms(d) {
+      let c=setting(d);
+      return c.bookingEnabled && c.get('developmentOnly',false)==d.get('developmentOnly',false)
+        && (d.get('developmentOnly',false) ? development() : (c.equipmentVerified && c.operationalStatus=='operational'))
+        && c.stationId==d.stationId && c.chargerId==d.chargerId && c.resourceId==d.resourceId
+        && d.snapshot.equipmentReference==c.equipmentReference && d.snapshot.connectorType==c.connectorType
+        && d.snapshot.ratedPowerKw==c.ratedPowerKw && d.snapshot.pricePerKwh==c.pricePerKwh;
+    }
+    function slot(d,i) { return d.startAtMs+i*1800000; }
+    function lockPath(d,i) { return /databases/$(database)/documents/reservationLocks/$(d.resourceId+'_'+string(slot(d,i))); }
+    function contains(d,ms) { return ms>=d.startAtMs && ms<d.endAtMs; }
+    function hasLock(d,id,i) { return getAfter(lockPath(d,i)).data.reservationId==id; }
+    function locked(d,id) {
+      return hasLock(d,id,0) && (d.endAtMs-d.startAtMs<3600000 || hasLock(d,id,1))
+        && (d.endAtMs-d.startAtMs<5400000 || hasLock(d,id,2)) && (d.endAtMs-d.startAtMs<7200000 || hasLock(d,id,3));
+    }
+    function freed(d,next,i) { return (next!=null && contains(next,slot(d,i))) || !existsAfter(lockPath(d,i)); }
+    function released(d,next) {
+      return freed(d,next,0) && (d.endAtMs-d.startAtMs<3600000 || freed(d,next,1))
+        && (d.endAtMs-d.startAtMs<5400000 || freed(d,next,2)) && (d.endAtMs-d.startAtMs<7200000 || freed(d,next,3));
+    }
+    function confirmed(d) { return d.status in ['confirmed','approved']; }
+    function canRelease(lock) {
+      let before=get(/databases/$(database)/documents/reservations/$(lock.reservationId)).data;
+      let after=getAfter(/databases/$(database)/documents/reservations/$(lock.reservationId)).data;
+      return (after.status=='cancelled' && (before.ownerUid==request.auth.uid || admin()))
+        || (admin() && confirmed(after) && !contains(after,lock.slotMs));
+    }
+    match /stations/{id} {
+      allow get: if resource.data.publicationStatus=='published';
+      allow list: if resource.data.publicationStatus=='published' && bounded(501);
       allow write: if false;
     }
-    match /{document=**} {
-      allow read, write: if false;
+    match /bookingConfig/public {
+      allow get: if true;
+      allow create,update: if admin() && request.resource.data.keys().hasOnly(['schemaVersion','developmentMode','updatedAt'])
+        && request.resource.data.schemaVersion==1 && request.resource.data.developmentMode is bool && request.resource.data.updatedAt==request.time;
+      allow list,delete: if false;
     }
+    match /adminRoles/{uid} { allow get: if verified() && request.auth.uid==uid; allow list,write: if false; }
+    match /{name}/{id} {
+      allow get: if name in ['chargerSettings','developmentChargerSettings'];
+      allow list: if name in ['chargerSettings','developmentChargerSettings'] && bounded(1001);
+      allow create: if name in ['chargerSettings','developmentChargerSettings'] && admin()
+        && validSetting(request.resource.data,name=='developmentChargerSettings') && request.resource.data.revision==1;
+      allow update: if name in ['chargerSettings','developmentChargerSettings'] && admin()
+        && validSetting(request.resource.data,name=='developmentChargerSettings')
+        && request.resource.data.stationId==resource.data.stationId && request.resource.data.chargerId==resource.data.chargerId
+        && (resource.data.resourceId=='' || (request.resource.data.resourceId==resource.data.resourceId && request.resource.data.equipmentReference==resource.data.equipmentReference))
+        && request.resource.data.revision==resource.data.revision+1;
+    }
+    match /reservations/{id} {
+      allow get: if signedIn() && (!exists(/databases/$(database)/documents/reservations/$(id)) || resource.data.ownerUid==request.auth.uid || admin());
+      allow list: if signedIn() && bounded(100) && (resource.data.ownerUid==request.auth.uid || admin());
+      allow create: if signedIn() && id.size()<=100
+        && request.resource.data.keys().hasOnly(['schemaVersion','developmentOnly','ownerUid','ownerEmail','stationId','chargerId','settingId','resourceId','startAtMs','endAtMs','snapshot','status','decisionNote','processedBy','createdAt','updatedAt'])
+        && request.resource.data.schemaVersion==2 && request.resource.data.developmentOnly is bool
+        && request.resource.data.developmentOnly==development() && (verified() || request.resource.data.developmentOnly)
+        && request.resource.data.ownerUid==request.auth.uid && request.resource.data.ownerEmail==request.auth.token.email
+        && request.resource.data.stationId is string && request.resource.data.chargerId is string && request.resource.data.settingId is string && request.resource.data.resourceId is string
+        && request.resource.data.snapshot.keys().hasOnly(['stationName','equipmentReference','connectorType','ratedPowerKw','pricePerKwh'])
+        && request.resource.data.snapshot.stationName==get(/databases/$(database)/documents/stations/$(request.resource.data.stationId)).data.name
+        && published(request.resource.data.stationId) && matchingTerms(request.resource.data) && validRange(request.resource.data)
+        && request.resource.data.status=='confirmed' && request.resource.data.decisionNote=='' && request.resource.data.processedBy==null
+        && request.resource.data.createdAt==request.time && request.resource.data.updatedAt==request.time && locked(request.resource.data,id)
+        && getAfter(/databases/$(database)/documents/reservationLimits/$(request.auth.uid)).data.lastReservationId==id
+        && getAfter(/databases/$(database)/documents/reservationLimits/$(request.auth.uid)).data.lastRequestAt==request.time;
+      allow update: if signedIn() && request.resource.data.updatedAt==request.time && request.resource.data.processedBy==request.auth.uid
+        && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size()<=500
+        && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','processedBy','updatedAt'])
+            && ((resource.data.ownerUid==request.auth.uid || admin()) && resource.data.status in ['pending','approved','confirmed']
+                && resource.data.startAtMs>request.time.toMillis() && request.resource.data.status=='cancelled'
+                && (!confirmed(resource.data) || released(resource.data,null))))
+          || (admin() && confirmed(resource.data) && request.resource.data.status==resource.data.status
+              && resource.data.startAtMs>request.time.toMillis() && validRange(request.resource.data) && request.resource.data.decisionNote.size()>0
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['startAtMs','endAtMs','decisionNote','processedBy','updatedAt'])
+              && locked(request.resource.data,id) && released(resource.data,request.resource.data))
+          || (admin() && resource.data.schemaVersion==1 && resource.data.status=='pending'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decisionNote','processedBy','updatedAt'])
+              && ((request.resource.data.status=='approved' && resource.data.startAtMs>request.time.toMillis() && published(resource.data.stationId) && matchingTerms(resource.data) && locked(resource.data,id))
+                 || (request.resource.data.status=='rejected' && request.resource.data.decisionNote.size()>0))));
+      allow delete: if false;
+    }
+    match /reservationLocks/{id} {
+      allow get: if signedIn() && (admin() || get(/databases/$(database)/documents/reservations/$(resource.data.reservationId)).data.ownerUid==request.auth.uid);
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['reservationId','resourceId','slotMs'])
+        && request.resource.data.slotMs is int && request.resource.data.slotMs%1800000==0
+        && id==request.resource.data.resourceId+'_'+string(request.resource.data.slotMs)
+        && confirmed(getAfter(/databases/$(database)/documents/reservations/$(request.resource.data.reservationId)).data)
+        && (getAfter(/databases/$(database)/documents/reservations/$(request.resource.data.reservationId)).data.ownerUid==request.auth.uid || admin())
+        && getAfter(/databases/$(database)/documents/reservations/$(request.resource.data.reservationId)).data.resourceId==request.resource.data.resourceId
+        && contains(getAfter(/databases/$(database)/documents/reservations/$(request.resource.data.reservationId)).data,request.resource.data.slotMs)
+        && getAfter(/databases/$(database)/documents/slotAvailability/$(id)).data=={'resourceId':request.resource.data.resourceId,'slotMs':request.resource.data.slotMs};
+      allow update: if false;
+      allow delete: if signedIn() && canRelease(resource.data) && !existsAfter(/databases/$(database)/documents/slotAvailability/$(id));
+    }
+    match /slotAvailability/{id} {
+      allow get: if true;
+      allow list: if bounded(32);
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['resourceId','slotMs'])
+        && request.resource.data=={'resourceId':getAfter(/databases/$(database)/documents/reservationLocks/$(id)).data.resourceId,'slotMs':getAfter(/databases/$(database)/documents/reservationLocks/$(id)).data.slotMs}
+        && confirmed(getAfter(/databases/$(database)/documents/reservations/$(getAfter(/databases/$(database)/documents/reservationLocks/$(id)).data.reservationId)).data)
+        && (getAfter(/databases/$(database)/documents/reservations/$(getAfter(/databases/$(database)/documents/reservationLocks/$(id)).data.reservationId)).data.ownerUid==request.auth.uid || admin());
+      allow update: if false;
+      allow delete: if signedIn() && !existsAfter(/databases/$(database)/documents/reservationLocks/$(id))
+        && canRelease(get(/databases/$(database)/documents/reservationLocks/$(id)).data);
+    }
+    match /reservationLimits/{uid} {
+      function booking(d) { return getAfter(/databases/$(database)/documents/reservations/$(d.lastReservationId)).data; }
+      function testing(d) { return booking(d).developmentOnly && development(); }
+      function validQuota(d) {
+        return d.keys().hasOnly(['day','count','lastRequestAt','lastReservationId']) && d.day==day(request.time.toMillis())
+          && d.count is int && d.count>0 && d.count<=(testing(d)?200:20) && d.lastRequestAt==request.time && d.lastReservationId is string
+          && !exists(/databases/$(database)/documents/reservations/$(d.lastReservationId))
+          && booking(d).ownerUid==uid && booking(d).createdAt==request.time && booking(d).status=='confirmed' && booking(d).schemaVersion==2;
+      }
+      allow get: if signedIn() && uid==request.auth.uid;
+      allow list,delete: if false;
+      allow create: if signedIn() && uid==request.auth.uid && validQuota(request.resource.data) && request.resource.data.count==1;
+      allow update: if signedIn() && uid==request.auth.uid && validQuota(request.resource.data)
+        && request.time.toMillis()-resource.data.lastRequestAt.toMillis()>=(testing(request.resource.data)?2000:60000)
+        && request.resource.data.count==(resource.data.day==request.resource.data.day?resource.data.count+1:1);
+    }
+    match /{document=**} { allow read,write: if false; }
   }
 }

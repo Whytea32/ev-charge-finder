@@ -5,10 +5,11 @@ import { isValidLocation } from '../src/utils/distance.js'
 import { canBookDemoCharger } from '../src/data/stationAdapter.js'
 import { BOOKINGS_KEY, cancelDemoBooking, loadBookings } from '../src/utils/bookingStorage.js'
 import { loadFavorites } from '../src/utils/stationTools.js'
+import { MAX_CATALOG_RECORDS } from '../src/data/catalogPaging.js'
 
 test('public discovery contains only sourced real stations, with archived demo aliases kept outside it', () => {
   const stations = getStations()
-  assert.ok(stations.length > 0 && stations.length <= 500)
+  assert.ok(stations.length > 0 && stations.length <= MAX_CATALOG_RECORDS)
   assert.equal(getArchivedStations().length, 36)
   assert.equal(getKnownStations().length, stations.length + 36)
   assert.equal(new Set(getKnownStations().map((s) => s.id)).size, getKnownStations().length)

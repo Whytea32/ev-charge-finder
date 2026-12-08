@@ -9,11 +9,12 @@ import App from './App.jsx'
 import { StationCatalogProvider } from './hooks/useStationCatalog.jsx'
 import './styles/refinement.css'
 import AppErrorBoundary from './components/AppErrorBoundary.jsx'
+import { AccountProvider } from './hooks/useAccount.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <AppErrorBoundary><StationCatalogProvider><App /></StationCatalogProvider></AppErrorBoundary>
+      <AppErrorBoundary><AccountProvider><StationCatalogProvider><App /></StationCatalogProvider></AccountProvider></AppErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 )

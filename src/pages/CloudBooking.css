@@ -1,0 +1,48 @@
+.cloud-page { max-width: 1160px; padding-bottom: 64px; }
+.cloud-page h1 { margin-bottom: 16px; font-size: clamp(28px,4vw,42px); }
+.cloud-page h2 { font-size: 22px; margin: 16px 0 10px; }
+.cloud-page h3 { font-size: 18px; margin: 12px 0 8px; }
+.cloud-page p { line-height: 1.7; margin: 8px 0 14px; overflow-wrap: anywhere; }
+.cloud-page a { text-underline-offset: 3px; }
+.cloud-card { min-width: 0; border: 1px solid #d6dfd0; border-radius: 14px; padding: 24px; background: var(--color-surface); margin: 16px 0; }
+.cloud-card:focus { outline: var(--focus-outline); outline-offset: 3px; }
+.cloud-notice { border-left: 3px solid #557a45; padding: 14px 18px; background: #f0f6e9; font-size: 13px; color: #3f5735; border-radius: 0 10px 10px 0; }
+.cloud-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 24px 0; }
+.cloud-toolbar > p, .cloud-toolbar > div { flex: 1; min-width: 180px; }
+.cloud-toolbar label { display: flex; flex-direction: column; gap: 6px; }
+.cloud-page input:not([type=checkbox]), .cloud-page select, .cloud-page textarea { min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #94a187; border-radius: 7px; color: var(--color-text); background: white; font: inherit; font-size: 14px; }
+.cloud-page textarea { min-height: 90px; resize: vertical; }
+.cloud-page input:disabled { background: #edf0e9; }
+.cloud-page .booking-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.cloud-page .booking-actions p { flex-basis: 100%; }
+.cloud-legacy { margin-top: 40px; border-top: 1px solid #d9e0d3; padding-top: 20px; }
+.cloud-trip { margin: 24px 0; }
+.reservation-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.reservation-list .cloud-card { margin: 0; height: 100%; }
+.reservation-group { margin: 28px 0; }
+.reservation-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.reservation-card header small { font-size: 10px; color: #65715c; overflow-wrap: anywhere; }
+.reservation-status { font-size: 11px; font-weight: 700; border-radius: 20px; padding: 6px 10px; background: #edf0e8; color: #536348; }
+.reservation-status.status-pending { background: #fff1cc; color: #745117; }
+.reservation-status.status-approved { background: #e1efdc; color: #2c5b2c; }
+.reservation-status.status-confirmed { background: #e1efdc; color: #2c5b2c; }
+.email-account { max-width: 620px; }
+.email-google-option { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 20px; margin-top: 20px; border-top: 1px solid #d6dfd0; }
+.reservation-status.status-rejected { background: #fbe8de; color: #7f3e26; }
+.reservation-note { padding: 10px 14px; border-radius: 7px; background: #f4f6ef; }
+.reservation-customer { font-size: 13px; }
+.decision-form { margin-top: 20px; padding-top: 16px; border-top: 1px solid #dce3d5; }
+.decision-form label { display: block; font-size: 13px; font-weight: 600; }
+.decision-form textarea { display: block; margin-top: 8px; }
+.decision-form p { font-size: 12px; color: #5d6d53; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+.admin-tabs button[aria-pressed=true] { background: var(--color-primary); color: white; }
+.admin-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; min-width: 0; border: 0; margin: 18px 0; }
+.cloud-card.admin-fields { border: 1px solid #d6dfd0; }
+.admin-fields > label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 600; min-width: 0; }
+.admin-fields .admin-wide { grid-column: 1 / -1; }
+.admin-fields .checkbox-field { flex-direction: row; align-items: center; gap: 10px; }
+.admin-fields input[type=checkbox] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--color-primary); }
+.charger-setting-note { font-size: 11px; color: #4a693e; }
+@media(max-width:700px) { .reservation-list { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:500px) { .admin-fields, .cloud-page .booking-inputs { grid-template-columns: minmax(0,1fr); } .cloud-card { padding: 18px; } .cloud-toolbar .btn { width: 100%; } }

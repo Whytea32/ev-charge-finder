@@ -3,6 +3,8 @@ import test from 'node:test'
 import { filterStations } from '../src/utils/filterStations.js'
 import { DISCOVERY_POWER_OPTIONS, getDetailPath, getPowerFilterLabel, matchesRatedPower, readChargerFilters } from '../src/utils/chargers.js'
 import { getStations } from '../src/data/stationRepository.js'
+import published from '../src/data/publishedStations.json' with { type:'json' }
+import { stationListPage } from '../src/utils/discoveryPaging.js'
 
 test('fast discovery offers only the requested power shortcuts and uses honest boundaries', () => {
   assert.deepEqual(DISCOVERY_POWER_OPTIONS.map((o) => o.value), ['fast', 30, 60, 90, '120plus'])
@@ -38,5 +40,17 @@ test('fast discovery reduces the real catalogue without deleting slow or saved s
   const fast = filterStations(all, 'fast')
   assert.ok(fast.length > 0 && fast.length < all.length)
   assert.ok(fast.every((s) => s.matchingChargers.every((c) => c.ratedPowerKw >= 30)))
-  assert.equal(all.length, 433)
+  assert.equal(all.length, published.stations.length)
+  assert.ok(all.length >= 433)
+})
+
+test('a selected marker outside the current list page stays visible without rendering the whole statewide list',()=>{
+  const stations=Array.from({length:10000},(_,i)=>({id:'test:'+i}))
+  const page=stationListPage(stations,20,stations.at(-1).id)
+  assert.equal(page.length,21)
+  assert.equal(page[0].id,stations.at(-1).id)
+  assert.equal(new Set(page.map(s=>s.id)).size,21)
+  assert.equal(stationListPage(stations,20,stations[3].id).length,20)
+  assert.equal(stationListPage(stations,40,'missing').length,40)
+  assert.equal(filterStations(getStations(),'all').length,getStations().length)
 })

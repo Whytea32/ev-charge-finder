@@ -10,7 +10,7 @@ Trips live only in App-owned memory, survive opening station details and returni
 
 ## Providers and production limits
 
-- Search: [Photon / Komoot](https://photon.komoot.io/), with India results and Mumbai location bias. Its public server permits reasonable usage but can throttle or block heavy use and offers no availability guarantee. No Nominatim public endpoint is used.
+- Search: [Photon / Komoot](https://photon.komoot.io/), with India results and Maharashtra location bias. Its public server permits reasonable usage but can throttle or block heavy use and offers no availability guarantee. No Nominatim public endpoint is used.
 - Routing: [OSRM / FOSSGIS](https://routing.openstreetmap.de/about.html), driving profile and GeoJSON geometry. The public server requires attribution, correct browser referrer, at most one request per second and no heavy usage. Coordinates are transmitted to and may be logged by that service. The UI discloses external search/routing before trip selection.
 - Map/search/route data: [OpenStreetMap contributors / ODbL](https://www.openstreetmap.org/copyright). Attribution and a **Fix the map** link remain visible for an active route, including when the editor is collapsed.
 
@@ -18,7 +18,7 @@ The shared client service spaces outgoing requests by 1.1 seconds within one app
 
 Optional `VITE_GEOCODER_URL` and `VITE_ROUTER_URL` select Photon-compatible and OSRM-compatible endpoints at build time. They are public browser configuration, never secret storage. An authenticated commercial provider needs a server-side integration rather than a secret in a `VITE_` variable.
 
-Road distance and time are estimates without live traffic. Charger occupancy is unknown. The catalogue currently covers Mumbai and Navi Mumbai; a route elsewhere can display no matches even when other real chargers exist. The external Google Maps directions link transmits selected endpoints only when opened and may choose a different route. It does not add a charger waypoint or initiate navigation automatically.
+Road distance and time are estimates without live traffic. Charger occupancy is unknown. The catalogue covers source-listed locations across Maharashtra and is incomplete; a blank stretch can still have chargers absent from our sources. The external Google Maps directions link transmits selected endpoints only when opened and may choose a different route. It does not add a charger waypoint or initiate navigation automatically.
 
 ## Validation
 

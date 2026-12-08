@@ -22,6 +22,7 @@ import {
 import { isValidLocation } from '../utils/distance.js'
 import { getEquipmentCountLabel, getEquipmentNoun } from '../data/stationAdapter.js'
 import StationDataInfo from '../components/StationDataInfo.jsx'
+import { DEVELOPMENT_NOTICE } from '../utils/cloudBookings.js'
 import './StationDetail.css'
 
 const stations = getStations()
@@ -39,7 +40,7 @@ function useDocumentTitle(title) {
 }
 
 function NotFound() {
-  useDocumentTitle('Station not found · EV Charge Finder')
+  useDocumentTitle('Station not found · Volt Grid')
   return (
     <section className="container page not-found">
       <SearchX size={32} aria-hidden="true" />
@@ -57,15 +58,19 @@ function StationDetail({ tools }) {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
   const station = getStationById(id)
+  const scoped = catalog.stationSettings?.[id]
+  const {ensureStationSettings,settingsGeneration,developmentMode}=catalog
+  const needsSettings = Boolean(catalog.ensureStationSettings && station && !station.isDemoData && !station.archived)
+  useEffect(()=>{if(needsSettings)ensureStationSettings(id)},[needsSettings,id,ensureStationSettings,settingsGeneration,developmentMode])
 
   if (!station && catalog.status === 'loading') return <section className="container page" role="status">Loading station…</section>
   if (!station) return <NotFound />
-  return <StationView station={station} searchParams={searchParams} tools={tools} relatedStations={catalog.stations} />
+  return <>{needsSettings&&scoped?.status!=='ready'&&<div className="container" role="status"><p>{scoped?.status==='error'?scoped.error:'Loading charger booking settings...'}</p>{scoped?.status==='error'&&<button type="button" className="btn btn-secondary" onClick={()=>catalog.ensureStationSettings(id,{force:true})}>Retry charger settings</button>}</div>}<StationView station={station} searchParams={searchParams} tools={tools} relatedStations={catalog.stations} bookingSettingsReady={!needsSettings||scoped?.status==='ready'} /></>
 }
 
-export function StationView({ station, searchParams, tools, relatedStations = stations }) {
+export function StationView({ station, searchParams, tools, relatedStations = stations, bookingSettingsReady = true }) {
   const { name, address, lat, lng, rating, isDemoData, chargers = [] } = station
-  useDocumentTitle(`${name} · EV Charge Finder`)
+  useDocumentTitle(`${name} · Volt Grid`)
 
   const hasLocation = !station.archived && isValidLocation(station)
   const directionsUrl = hasLocation ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : null
@@ -97,6 +102,7 @@ export function StationView({ station, searchParams, tools, relatedStations = st
       </Link>
 
       <article className="detail">
+        {chargers.some(c=>c.adminSetting?.developmentOnly)&&<p className="development-notice">{DEVELOPMENT_NOTICE} Charger details may include development test overrides.</p>}
         {station.archived && <p className="demo-note" role="status">Archived demo station. This fictional Pune location is kept only for your saved items and booking history. New reservations and directions are unavailable.</p>}
         <header className="detail-head">
           {isDemoData && <span className="tag-demo">Demo data</span>}
@@ -182,6 +188,7 @@ export function StationView({ station, searchParams, tools, relatedStations = st
               </p>
             )}
             <ChargerList
+              bookingSettingsReady={bookingSettingsReady}
               chargers={chargers}
               powerFilter={powerFilter}
               chargerFilters={chargerFilters}

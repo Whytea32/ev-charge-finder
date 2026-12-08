@@ -5,7 +5,7 @@ import decisions from '../data/bee-review-decisions.json' with { type: 'json' }
 
 const hash = (value) => createHash('sha256').update(value).digest('hex').slice(0, 20)
 const keyText = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
-const normalizeType = (value) => /combo/i.test(value) ? 'CCS2 + CHAdeMO' : /CCS/i.test(value) ? 'CCS2' : /Type-II AC|Type 2/i.test(value) ? 'Type 2' : /Bharat DC/i.test(value) ? 'Bharat DC-001' : null
+const normalizeType = (value) => /combo/i.test(value) ? /Type II/i.test(value) ? 'CCS2 + CHAdeMO + Type 2' : 'CCS2 + CHAdeMO' : /CCS/i.test(value) ? 'CCS2' : /Type-II AC|Type 2/i.test(value) ? 'Type 2' : /Bharat DC/i.test(value) ? 'Bharat DC-001' : /Bharat AC/i.test(value) ? 'Bharat AC-001' : /^LEV /i.test(value) ? value.trim() : null
 
 export function prepareBeeImport(dataset, importedAt) {
   if (dataset?.schemaVersion !== 1 || !Array.isArray(dataset.rows) || !dataset.source?.url || !dataset.source?.sha256) throw new Error('Invalid reviewed BEE dataset')
@@ -18,7 +18,7 @@ export function prepareBeeImport(dataset, importedAt) {
     const region = latText.trim() && lngText.trim() ? regionForLocation(location) : null
     const connectorType = normalizeType(type)
     if (state !== 'Maharashtra' || !region || !operator.trim() || address.trim().length < 8 || !connectorType) {
-      rejected.push({ page: row.page, row: row.row, reason: 'Outside launch scope, short address or unsupported connector' }); continue
+      rejected.push({ page: row.page, row: row.row, reason: 'Outside Maharashtra envelope, invalid location, short address or unsupported connector' }); continue
     }
     const identity = [keyText(operator), keyText(address), location.lat.toFixed(6), location.lng.toFixed(6)].join('|')
     const sourceId = hash(identity)

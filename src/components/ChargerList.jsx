@@ -2,6 +2,7 @@ import { Check, Plug } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getCalculatorPath } from '../utils/chargingCalculator.js'
 import { getBookingPath } from '../utils/bookings.js'
+import { canBookCharger } from '../utils/cloudBookings.js'
 import {
   getTariffLabel,
   formatPower,
@@ -16,7 +17,7 @@ import './ChargerList.css'
 // Every charger unit at a station. The rated power is the large figure on the
 // left, matching the results list. When any charger filter is active the matching
 // units get a "Matches" tag and a tinted row; the others stay readable but quiet.
-function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stationId, allowDemoBooking = false }) {
+function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stationId, allowDemoBooking = false, bookingSettingsReady = true }) {
   if (chargers.length === 0) {
     return <p className="charger-empty">No charger details listed for this station.</p>
   }
@@ -58,13 +59,16 @@ function ChargerList({ chargers = [], powerFilter = 'all', chargerFilters, stati
                 {charger.connectorType ?? 'Connector N/A'}
               </span>
               <span>{getTariffLabel(charger)}</span>
-              {charger.operationalStatus?.state !== 'unknown' && charger.operationalStatus && <span>{charger.operationalStatus.state === 'operational' ? 'Reported operational' : 'Reported out of service'}</span>}
+              {charger.operationalStatus?.state !== 'unknown' && charger.operationalStatus && <span>{charger.adminSetting?.developmentOnly?'Test setting: ':''}{charger.operationalStatus.state === 'operational' ? 'Reported operational' : 'Reported out of service'}</span>}
               {charger.tariff?.notes && <span>{charger.tariff.notes}</span>}
+              {charger.adminSetting && <span className="charger-setting-note">{charger.adminSetting.developmentOnly?'Development test schedule; no physical charger is reserved.':'Admin-maintained charger details; original source record retained.'}</span>}
               {stationId && <Link className="charger-calc-link" to={getCalculatorPath(stationId, charger.id)}>Estimate time &amp; cost</Link>}
               {stationId && allowDemoBooking && charger.recordKind !== 'aggregate' && charger.canBookDemo !== false && <Link
                 className="charger-book-link" to={getBookingPath(stationId, charger.id)}
                 aria-label={`Book demo slot for ${charger.label || charger.id}, ${formatPower(charger.ratedPowerKw)}`}
               >Book demo slot</Link>}
+              {stationId && bookingSettingsReady && canBookCharger(charger) && <Link className="charger-book-link" to={`/reserve?${new URLSearchParams({station:String(stationId),charger:charger.id})}`} aria-label={`Book slot for ${charger.adminSetting.equipmentReference}, ${formatPower(charger.ratedPowerKw)}`}>{charger.adminSetting.developmentOnly?'Book test slot':'Book slot'}</Link>}
+              {stationId && charger.isDemoData === false && (!bookingSettingsReady || !canBookCharger(charger)) && <span className="charger-group-note">{bookingSettingsReady?'Booking is disabled for this schedule':'Booking settings have not loaded'}</span>}
             </span>
             <span className={`status-chip ${status}`}>
               <span className="status-dot" aria-hidden="true" />

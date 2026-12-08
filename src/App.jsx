@@ -15,6 +15,10 @@ import { useDemoBookings } from './hooks/useDemoBookings.js'
 const Calculator = lazy(() => import('./pages/Calculator.jsx'))
 const Booking = lazy(() => import('./pages/Booking.jsx'))
 const MyBookings = lazy(() => import('./pages/MyBookings.jsx'))
+const BookingCenter = lazy(() => import('./pages/BookingCenter.jsx'))
+const RequestSlot = lazy(() => import('./pages/RequestSlot.jsx'))
+const AccountPage = lazy(() => import('./pages/Account.jsx'))
+const AdminPage = lazy(() => import('./pages/Admin.jsx'))
 
 function App() {
   const discovery = useDiscoveryState()
@@ -38,7 +42,11 @@ function App() {
           <Route path="/station/:id" element={<StationDetail tools={tools} />} />
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/booking" element={<Booking manager={bookings} />} />
-          <Route path="/bookings" element={<MyBookings manager={bookings} />} />
+          <Route path="/bookings" element={<BookingCenter demoCount={bookings.bookings.length} />} />
+          <Route path="/demo-bookings" element={<MyBookings manager={bookings} />} />
+          <Route path="/reserve" element={<RequestSlot />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/compare" element={<Compare
             stations={knownStations} tools={tools}
             referenceLocation={discovery.referenceMode === 'pune' ? PUNE_REFERENCE : discovery.location}

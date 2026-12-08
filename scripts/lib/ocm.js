@@ -1,5 +1,5 @@
 import { normalizeStation } from '../../src/data/stationModel.js'
-import { regionForLocation } from '../../src/data/coverage.js'
+import { isMaharashtraState, regionForLocation } from '../../src/data/coverage.js'
 import decisions from '../data/ocm-review-decisions.json' with { type: 'json' }
 
 const clean = (value) => typeof value === 'string' ? value.trim() : ''
@@ -16,6 +16,8 @@ export function transformOcm(record, importedAt) {
   const location = { lat: address.Latitude, lng: address.Longitude }
   const region = regionForLocation(location)
   if (!Number.isFinite(location.lat) || !Number.isFinite(location.lng) || !region || !clean(address.Title)) return { reason: 'Outside coverage or incomplete location' }
+  const state = clean(address.StateOrProvince)
+  if (!isMaharashtraState(state) && (state || !['mumbai','navi-mumbai'].includes(region.id))) return { reason: 'Maharashtra source state not established' }
   // A provider configuration/quantity is not an identified, bookable physical EVSE.
   const connectionGroups = (Array.isArray(record.Connections) ? record.Connections : []).flatMap((connection) => {
     if (!Number.isSafeInteger(connection.ID)) return []
@@ -30,7 +32,7 @@ export function transformOcm(record, importedAt) {
     schemaVersion: 1, id: `ocm:${record.ID}`, isDemoData: false, publicationStatus: 'published',
     name: address.Title, area: clean(address.Town) || region.name,
     address: [address.AddressLine1, address.AddressLine2, address.Town, address.Postcode].map(clean).filter(Boolean).join(', ') || address.Title,
-    location, regionId: region.id, city: region.name, state: 'Maharashtra', countryCode: 'IN',
+    location, regionId: region.id, city: clean(address.Town) || region.name, state: 'Maharashtra', countryCode: 'IN',
     operator: clean(record.OperatorInfo?.Title) || null,
     access: { type: /private/i.test(usage) ? 'private' : /membership|notice|key/i.test(usage) ? 'restricted' : /^public/i.test(usage) ? 'public' : 'unknown', notes: [usage, clean(address.AccessComments)].filter(Boolean).join(' · ') || null },
     sources: [{ provider: 'Open Charge Map', stationId: String(record.ID), dataProviderId: String(provider.ID), uuid: clean(record.UUID), operatorId: record.OperatorID == null ? null : String(record.OperatorID),

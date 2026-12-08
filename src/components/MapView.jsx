@@ -30,7 +30,7 @@ import { groupMapStations } from '../utils/mapClusters.js'
 import { formatSourceDate } from '../utils/sourceInfo.js'
 import './MapView.css'
 
-const LAUNCH_CENTER = [19.065, 72.975]
+const COVERAGE_CENTER = [19.4, 76]
 
 // A marker is a small tag showing the station's rated power, so the map reads
 // the same way as the list. The number is always a plain integer, never user text.
@@ -308,7 +308,7 @@ function MapView({ stations, selectedId, onSelect, userLocation, followLocation 
   return (
     <div className="map-shell">
       {/* Zoom buttons sit bottom-right: popups open above their markers and would hide them top-left */}
-      <MapContainer center={LAUNCH_CENTER} zoom={11} className="map-canvas" zoomControl={false}>
+      <MapContainer center={COVERAGE_CENTER} zoom={7} className="map-canvas" zoomControl={false}>
         <ZoomControl position="bottomright" />
         <TileLayer
           ref={tileLayerRef}

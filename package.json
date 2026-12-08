@@ -10,12 +10,15 @@
     "test": "node --test",
     "preview": "vite preview",
     "stations:import": "node scripts/import-ocm.mjs",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-voltgrid \"node --test tests/firestore.rules.test.js\"",
-    "emulators": "firebase emulators:start --only firestore --project demo-voltgrid",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-voltgrid \"node --test --test-concurrency=1 tests/firestore.rules.test.js tests/reservations.rules.test.js\"",
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-voltgrid",
     "stations:verify": "node scripts/verify-cloud.mjs",
     "emulator:seed": "node scripts/seed-emulator.mjs",
     "dev:emulator": "node scripts/dev-emulator.mjs",
-    "test:database": "firebase emulators:exec --only firestore --project demo-voltgrid \"node scripts/run-emulator-checks.mjs\""
+    "test:database": "firebase emulators:exec --only firestore,auth --project demo-voltgrid \"node scripts/run-emulator-checks.mjs\"",
+    "admin:role": "node scripts/admin-role.mjs",
+    "bookings:development": "node scripts/development-bookings.mjs",
+    "auth:email": "node scripts/enable-email-auth.mjs"
   },
   "dependencies": {
     "firebase": "^13.3.0",
